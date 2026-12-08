@@ -1,35 +1,43 @@
-# XXX-O-DUS for Kodi 22 "Piers"
+# JOI for Kodi 22 "Piers"
 
-A Kodi repository with XXX-O-DUS and every non-official add-on it depends on, patched to run on Kodi 22 / 23 (Python 3.14).
+A Kodi repository with JOI (formerly XXX-O-DUS) and every non-official add-on it depends on, patched to run on Kodi 22 / 23 (Python 3.14).
 
 ## Install
 
 1. In Kodi go to **Settings → File manager → Add source** and enter
-   `https://raw.githubusercontent.com/Howarddj/kodi-xxxodus-piers/main/`
-   (or download `repository.xxxodus.piers-1.0.0.zip` from this repo).
-2. **Add-ons → Install from zip file** → pick `repository.xxxodus.piers-1.0.0.zip`.
-3. **Add-ons → Install from repository → XXX-O-DUS Piers Repository → Video add-ons → XXX-O-DUS**.
+   `https://raw.githubusercontent.com/Howarddj/kodi-joi/main/`
+   (or download `repository.joi-1.0.0.zip` from this repo).
+2. **Add-ons → Install from zip file** → pick `repository.joi-1.0.0.zip`.
+3. **Add-ons → Install from repository → JOI Repository → Video add-ons → JOI**.
    Kodi installs all dependencies automatically.
 
-If you already installed an earlier patched build, step 3 shows XXX-O-DUS 99.00.036 as an update.
+## Coming from XXX-O-DUS
+
+JOI is XXX-O-DUS renamed, with new add-on IDs (`plugin.video.joi`, `script.joi.scrapers`, `script.joi.artwork`, `repository.joi`), so Kodi treats it as a new add-on rather than an update.
+
+1. Your existing XXX-O-DUS Piers Repository keeps working (GitHub forwards the old address): install **JOI** from it, or install `repository.joi` first and use that.
+2. Open JOI once. On its first start it brings over your XXX-O-DUS favourites, history, monitored performers, settings and downloads (the downloads folder is moved, not copied).
+3. Uninstall XXX-O-DUS, XXX-O-DUS Scrapers, XXX-O-DUS Artwork and the XXX-O-DUS Piers Repository. When Kodi asks whether to remove XXX-O-DUS's data, you can say yes; JOI has its own copy.
+
+Kodi favourites or skin widgets that point at XXX-O-DUS need to be added again from JOI.
 
 ## What's in the repository
 
 | Add-on | Version | Source | Changes |
 |---|---|---|---|
-| `plugin.video.xxx-o-dus` | 99.00.038 | Stream Army 5.00.028 | Patched (see below) |
-| `script.module.echo` | 99.00.003 | Stream Army 5.00.000 | Patched |
-| `script.xxxodus.scrapers` | 99.00.024 | Stream Army 5.00.020 | Patched; 11 sites added from Cum With Me |
+| `plugin.video.joi` | 1.0.0 | Stream Army XXX-O-DUS 5.00.028 | Patched and renamed (see below) |
+| `script.module.echo` | 99.00.004 | Stream Army 5.00.000 | Patched |
+| `script.joi.scrapers` | 1.0.0 | Stream Army XXX-O-DUS Scrapers 5.00.020 | Patched; 11 sites added from Cum With Me |
 | `script.module.nemzzy` | 99.00.000 | Stream Army 12.00.000 | Patched |
-| `script.xxxodus.artwork` | 99.00.003 | Stream Army 5.00.001 | Icons restyled (smaller, centred, rounded) |
+| `script.joi.artwork` | 1.0.0 | Stream Army XXX-O-DUS Artwork 5.00.001 | Icons restyled (smaller, centred, rounded); new JOI icon |
 | `script.module.resolveurl` | 5.1.214 | Gujal00 | Unchanged |
 | `script.module.resolveurl.xxx` | 2.1.44 | Gujal00 | Unchanged |
-| `repository.xxxodus.piers` | 1.0.0 | — | This repository |
+| `repository.joi` | 1.0.0 | — | This repository |
 
 The repository add-on also points at Gujal00's upstream ResolveURL repository, so ResolveURL and ResolveURL-XXX keep updating.
 The other required modules (`requests`, `six`, `kodi-six`, `beautifulsoup4`, `html5lib`, `pyxbmct`, `inputstreamhelper`, `pyqrcode`) come from Kodi's official repository.
 
-The patched add-ons use version 99 so Stream Army releases never replace them, and XXX-O-DUS requires those minimum versions so Kodi always uses the patched modules.
+The patched shared modules (`script.module.echo`, `script.module.nemzzy`) use version 99 so Stream Army releases never replace them, and JOI requires those minimum versions so Kodi always uses the patched modules. The JOI add-ons have their own IDs, so they start again at 1.0.0.
 
 ## Changes
 
@@ -49,32 +57,33 @@ The patched add-ons use version 99 so Stream Army releases never replace them, a
   * the per-scraper online version check that quit on a mismatch
   * the start-up prompt to install `repository.StreamArmy`
   * the Stream Army registration and usage ping, and the update notifications, in `script.module.nemzzy`
-  * the online part of the "Check XXX-O-DUS Health" screen, which now only shows installed versions
+  * the online part of the "Check JOI Health" screen, which now only shows installed versions
 * **Found by a sandbox test run** (a stub Kodi 23 on Python 3.14 that opens every menu, search and tool, with sites down and with sites returning blank pages):
   * listings that stopped with `quit()` after a site error now tell Kodi the listing failed, so Kodi returns to the previous screen instead of a spinner and a blank list
   * `echo`'s `client.request()` ignored every option (`output='headers'`, `geturl`, `cookie`, `referer`, custom headers), so downloads and some resolvers always failed
   * Watch History was never written for sites that play straight from the resolver
-  * the Chaturbate monitor database was written to `plugin.video.XXX-O-DUS`, a different folder from the one it is read from on Linux
+  * the Chaturbate monitor database was written to a folder with the add-on name in capitals, a different folder from the one it is read from on Linux
   * SQL deletes built by string formatting failed on names containing an apostrophe
   * the default download folder was a Windows path
   * `XBMC.`-prefixed built-ins, which Kodi 19+ ignores
-* **99.00.037:**
+* **99.00.037** (as XXX-O-DUS):
   * 11 sites merged from Cum With Me (see below)
   * Monitored Performers and its online alerts fixed
   * the first-run `bit.ly` install counter removed, along with three unused links to outside servers
   * the only outside list still fetched is the "sexmovies" section's own pastebin page
-* **99.00.038** (from a user's kodi.log):
+* **99.00.038** (as XXX-O-DUS, from a user's kodi.log):
   * Live XXX Channels, Pandamovies (now `.pw`), Watchpornfree (now `.info`), Freeomovie Next Page and the Chaturbate menus fixed
   * pages that are UK age-verification gates or Cloudflare country blocks are recognised and reported as such, and are no longer written to the log in full
   * in the UK, Aylo's sites (Pornhub, Pornhub Gay, YouPorn, Redtube, Tube8, Thumbzilla) refuse visitors without an account verified before 2 February 2026; no add-on change can get round that
+* **1.0.0:** renamed from XXX-O-DUS to JOI, with new add-on IDs, new icons and fanart, and a one-time move of XXX-O-DUS data on first start.
 * **Kept:** the first-run 18+ confirmation and the optional parental-control lock.
 * **Readable source:** the obfuscated `default.py`, `menus.py` and `lover.py` were replaced with readable source.
 
-`patches/xxx-o-dus-all-changes.diff` has every change; for formerly obfuscated files it compares against the decoded originals.
+`patches/xxx-o-dus-all-changes.diff` has every change up to 99.00.038, against Stream Army's originals (so it uses the original XXX-O-DUS add-on IDs and paths); for formerly obfuscated files it compares against the decoded originals.
 
 ## Cum With Me (merged and removed)
 
-Cum With Me was added in this repository's history and later dropped. Its 11 sites that XXX-O-DUS lacked are now XXX-O-DUS Tubes, with their site code in `script.xxxodus.scrapers/lib/cwm_engines/`. Its other sources (the live-channel site, Chaturbate, Pandamovies and 9 tube sites) were already in XXX-O-DUS, and so was its main feature, favourite performers with online alerts (Live Cams → Monitored Performers). If you installed it, uninstall it from **Video add-ons**: it will receive no further updates.
+Cum With Me was added in this repository's history and later dropped. Its 11 sites that XXX-O-DUS lacked are now among JOI's Tubes, with their site code in `script.joi.scrapers/lib/cwm_engines/`. Its other sources (the live-channel site, Chaturbate, Pandamovies and 9 tube sites) were already in XXX-O-DUS (now JOI), and so was its main feature, favourite performers with online alerts (Live Cams → Monitored Performers). If you installed it, uninstall it from **Video add-ons**: it will receive no further updates.
 
 ## Cumination add-ons (moved)
 
@@ -92,4 +101,4 @@ This regenerates `zips/`, `zips/addons.xml`, `zips/addons.xml.md5` and the repos
 
 ## Licence
 
-The add-ons are GPL-3.0 (see `LICENSE` and each add-on's own licence file).
+The add-ons are GPL-3.0 (see `LICENSE` and each add-on's own licence file). The JOI icons and fanart are original artwork made with `tools/make_joi_art.py` (Cardo and Montserrat fonts, SIL Open Font License).

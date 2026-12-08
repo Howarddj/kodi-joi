@@ -362,7 +362,7 @@ def TextBoxes(announce):
             xbmc.sleep(500) # give window time to initialize
             self.setControls()
         def setControls(self):
-            self.win.getControl(self.CONTROL_LABEL).setLabel('[COLOR red]XXX-O-DUS[/COLOR]') # set heading
+            self.win.getControl(self.CONTROL_LABEL).setLabel('[COLOR red]JOI[/COLOR]') # set heading
             try: f=open(announce); text=f.read()
             except: text=announce
             self.win.getControl(self.CONTROL_TEXTBOX).setText(str(text))

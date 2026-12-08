@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Restyle XXX-O-DUS menu icons: smaller, centred, rounded corners, transparent surround.
+Restyle JOI menu icons: smaller, centred, rounded corners, transparent surround.
 
 Kodi skins decide where an icon box sits and how big it is; an add-on only supplies the image.
 Putting each icon on a transparent square canvas, scaled down and centred, makes it render

@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.video.xxx-o-dus" 
-	     name="XXX-O-DUS" 
-	     version="99.00.038"
+<addon id="plugin.video.joi" 
+	     name="JOI" 
+	     version="1.0.0"
 	     provider-name="Originally By : Echo Coder :: Revived By @Nemzzy668">
   <requires>
-    <!-- Patched Kodi 22 builds of these three live only in the XXX-O-DUS Piers repository; the
+    <!-- Patched Kodi 22 builds of these three live only in the JOI Piers repository; the
          minimum versions stop Kodi from using Stream Army's unpatched 5.x/12.x modules. -->
     <!-- <import addon="xbmc.python" version="2.24.0"/> -->
-    <import addon="script.module.echo" version="99.00.003"/>
-    <import addon="script.xxxodus.artwork" version="99.00.003"/>
-    <import addon="script.xxxodus.scrapers" version="99.00.024"/>
+    <import addon="script.module.echo" version="99.00.004"/>
+    <import addon="script.joi.artwork" version="1.0.0"/>
+    <import addon="script.joi.scrapers" version="1.0.0"/>
     <import addon="script.module.resolveurl"/>
     <import addon="script.module.resolveurl.xxx"/>
     <import addon="script.module.pyxbmct"/>
@@ -30,16 +30,17 @@
   </extension> 
   <extension point="xbmc.addon.metadata">
     <platform>all</platform>
+    <news>1.0.0: XXX-O-DUS renamed to JOI (new add-on ID plugin.video.joi). On first start JOI brings over your XXX-O-DUS favourites, history, settings and downloads; XXX-O-DUS can then be uninstalled.</news>
     <summary lang="en">[B]Addon Originally Created By EchoCoder, Now Maintained by @Nemzzy668 :: Massive Credit to @_PYDEV_ KingKong for the pyxbmct work to provide a stunning interface to view the dialogs in this addon and the GitHub issues! Also A huge credit to jokstergfx for the icons and fanarts in this addon and many others! Thank you![/B]</summary>
-    <description lang="en">[COLOR white]XXX-O-DUS scrapes many websites to bring you hundreds of thousands of videos. Features of the addon include, history monitoring, favourites, downloadable videos, parental controls and more![/COLOR]
+    <description lang="en">[COLOR white]JOI scrapes many websites to bring you hundreds of thousands of videos. Features of the addon include, history monitoring, favourites, downloadable videos, parental controls and more![/COLOR]
 
 [COLOR white]Websites Include: Porn.com, PornHD.com, Chaturbate.com, RedTube.com, Xhamster.com, YouPorn.com, PornFun.com, Motherless.com,Porn00.org, Spankbang.com, Virtualpornstars.com, Watchxxxfree.com, Perfectgirls.net, XNXX.com and many more.[/COLOR]</description>
     <disclaimer lang="en">The pages of this addon are designed for ADULTS only and may include pictures and materials that some viewers may find offensive. If you are under the age of 18, if such material offends you or if it is illegal to view such material in your community please exit the addon.</disclaimer>
     <language></language>
     <platform>all</platform>
     <license>GNU GENERAL PUBLIC LICENSE. Version 3, 29 June 2007</license>
-    <website>https://github.com/Colossal1/plugin.video.xxx-o-dus</website>
-    <forum>https://github.com/Colossal1/plugin.video.xxx-o-dus</forum>
+    <website>https://github.com/Colossal1/plugin.video.joi</website>
+    <forum>https://github.com/Colossal1/plugin.video.joi</forum>
     <assets>
         <icon>icon.png</icon>
         <fanart>fanart.jpg</fanart>
@@ -47,13 +48,13 @@
   </extension>
 </addon>
 
-<addon id="repository.xxxodus.piers" name="XXX-O-DUS Piers Repository" version="1.0.0" provider-name="Howarddj">
-  <extension point="xbmc.addon.repository" name="XXX-O-DUS Piers Repository">
-    <!-- This repo: patched XXX-O-DUS, its Stream Army modules, artwork, and pinned ResolveURL copies -->
+<addon id="repository.joi" name="JOI Repository" version="1.0.0" provider-name="Howarddj">
+  <extension point="xbmc.addon.repository" name="JOI Repository">
+    <!-- This repo: patched JOI, its Stream Army modules, artwork, and pinned ResolveURL copies -->
     <dir>
-      <info compressed="false">https://raw.githubusercontent.com/Howarddj/kodi-xxxodus-piers/main/zips/addons.xml</info>
-      <checksum>https://raw.githubusercontent.com/Howarddj/kodi-xxxodus-piers/main/zips/addons.xml.md5</checksum>
-      <datadir zip="true">https://raw.githubusercontent.com/Howarddj/kodi-xxxodus-piers/main/zips/</datadir>
+      <info compressed="false">https://raw.githubusercontent.com/Howarddj/kodi-joi/main/zips/addons.xml</info>
+      <checksum>https://raw.githubusercontent.com/Howarddj/kodi-joi/main/zips/addons.xml.md5</checksum>
+      <datadir zip="true">https://raw.githubusercontent.com/Howarddj/kodi-joi/main/zips/</datadir>
     </dir>
     <!-- Upstream ResolveURL (Gujal00) so the resolvers keep receiving updates -->
     <dir>
@@ -63,11 +64,11 @@
     </dir>
   </extension>
   <extension point="xbmc.addon.metadata">
-    <summary lang="en_GB">XXX-O-DUS and its dependencies, patched for Kodi 22 Piers</summary>
-    <description lang="en_GB">Hosts XXX-O-DUS and every non-official dependency it needs, patched for Python 3.14 / Kodi 22. Official modules (requests, six, kodi-six, beautifulsoup4, html5lib, pyxbmct, inputstreamhelper, pyqrcode) come from the Kodi repository.</description>
+    <summary lang="en_GB">JOI and its dependencies, patched for Kodi 22 Piers</summary>
+    <description lang="en_GB">Hosts JOI and every non-official dependency it needs, patched for Python 3.14 / Kodi 22. Official modules (requests, six, kodi-six, beautifulsoup4, html5lib, pyxbmct, inputstreamhelper, pyqrcode) come from the Kodi repository.</description>
     <platform>all</platform>
     <license>GPL-3.0-or-later</license>
-    <source>https://github.com/Howarddj/kodi-xxxodus-piers</source>
+    <source>https://github.com/Howarddj/kodi-joi</source>
     <assets>
       <icon>icon.png</icon>
       <fanart>fanart.jpg</fanart>
@@ -75,7 +76,33 @@
   </extension>
 </addon>
 
-<addon id="script.module.echo" name="Echo Libraries" version="99.00.003" provider-name="Echo Coder">
+<addon id="script.joi.artwork" version="1.0.0" name="JOI Artwork" provider-name="Original Echo Coder // Maintained NOW by @Nemzzy668">
+	<requires>
+		<!-- <import addon="xbmc.python" version="2.24.0"/> -->
+	</requires>
+	<extension point="xbmc.python.module" library="lib" />
+	<extension point="xbmc.addon.metadata">
+		<summary>Artwork for JOI</summary>
+		<description>Artwork for JOI is maintained separately to make distribution of the the addon itself easier/faster.</description>
+		<platform>all</platform>
+	</extension>
+</addon>
+
+<addon id="script.joi.scrapers" name="JOI Scrapers" version="1.0.0" provider-name="Original Echo Coder // Maintained NOW by @Nemzzy668">
+	<requires>
+		<!-- <import addon="xbmc.python" version="2.24.0" /> -->
+		<import addon="script.module.requests" />
+		<import addon="script.module.beautifulsoup4" />
+		<import addon="script.module.html5lib" />
+	</requires>
+	<extension point="xbmc.python.module" library="lib" />
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<summary lang="en">Scrapers for use in JOI</summary>
+	</extension>
+</addon>
+
+<addon id="script.module.echo" name="Echo Libraries" version="99.00.004" provider-name="Echo Coder">
 	<requires>
 		<!-- <import addon="xbmc.python" version="2.1.0" /> -->
 		<import addon="script.module.requests" />
@@ -150,31 +177,5 @@
             <fanart>fanart.jpg</fanart>
         </assets>
     </extension>
-</addon>
-
-<addon id="script.xxxodus.artwork" version="99.00.003" name="XXXODUS Artwork" provider-name="Original Echo Coder // Maintained NOW by @Nemzzy668">
-	<requires>
-		<!-- <import addon="xbmc.python" version="2.24.0"/> -->
-	</requires>
-	<extension point="xbmc.python.module" library="lib" />
-	<extension point="xbmc.addon.metadata">
-		<summary>Artwork for XXXODUS</summary>
-		<description>Artwork for XXXODUS is maintained separately to make distribution of the the addon itself easier/faster.</description>
-		<platform>all</platform>
-	</extension>
-</addon>
-
-<addon id="script.xxxodus.scrapers" name="XXXODUS Scrapers" version="99.00.024" provider-name="Original Echo Coder // Maintained NOW by @Nemzzy668">
-	<requires>
-		<!-- <import addon="xbmc.python" version="2.24.0" /> -->
-		<import addon="script.module.requests" />
-		<import addon="script.module.beautifulsoup4" />
-		<import addon="script.module.html5lib" />
-	</requires>
-	<extension point="xbmc.python.module" library="lib" />
-	<extension point="xbmc.addon.metadata">
-		<platform>all</platform>
-		<summary lang="en">Scrapers for use in XXXODUS</summary>
-	</extension>
 </addon>
 </addons>

@@ -71,7 +71,7 @@ else:
 myopener = MyOpener()
 urlretrieve = MyOpener().retrieve
 urlopen = MyOpener().open
-AddonTitle = "[COLOR red]XXX-O-DUS[/COLOR]"
+AddonTitle = "[COLOR red]JOI[/COLOR]"
 
 
 def _dp_create(dp, heading, message):

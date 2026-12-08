@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="repository.joi" name="JOI Repository" version="1.0.0" provider-name="Howarddj">
+  <extension point="xbmc.addon.repository" name="JOI Repository">
+    <!-- This repo: patched JOI, its Stream Army modules, artwork, and pinned ResolveURL copies -->
+    <dir>
+      <info compressed="false">https://raw.githubusercontent.com/Howarddj/kodi-joi/main/zips/addons.xml</info>
+      <checksum>https://raw.githubusercontent.com/Howarddj/kodi-joi/main/zips/addons.xml.md5</checksum>
+      <datadir zip="true">https://raw.githubusercontent.com/Howarddj/kodi-joi/main/zips/</datadir>
+    </dir>
+    <!-- Upstream ResolveURL (Gujal00) so the resolvers keep receiving updates -->
+    <dir>
+      <info compressed="false">https://raw.githubusercontent.com/Gujal00/smrzips/master/addons.xml</info>
+      <checksum>https://raw.githubusercontent.com/Gujal00/smrzips/master/addons.xml.md5</checksum>
+      <datadir zip="true">https://raw.githubusercontent.com/Gujal00/smrzips/master/zips/</datadir>
+    </dir>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">JOI and its dependencies, patched for Kodi 22 Piers</summary>
+    <description lang="en_GB">Hosts JOI and every non-official dependency it needs, patched for Python 3.14 / Kodi 22. Official modules (requests, six, kodi-six, beautifulsoup4, html5lib, pyxbmct, inputstreamhelper, pyqrcode) come from the Kodi repository.</description>
+    <platform>all</platform>
+    <license>GPL-3.0-or-later</license>
+    <source>https://github.com/Howarddj/kodi-joi</source>
+    <assets>
+      <icon>icon.png</icon>
+      <fanart>fanart.jpg</fanart>
+    </assets>
+  </extension>
+</addon>

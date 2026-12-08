@@ -1,0 +1,100 @@
+[COLOR pink]Welcome To JOI[/COLOR]
+
+[COLOR aqua]JOI : 1.0.0 (Kodi 22 / 23 patched build)[/COLOR]
+
+[COLOR aqua]SCRAPERS : 1.0.0[/COLOR]
+
+
+[COLOR yellow]RENAMED[/COLOR]
+XXX-O-DUS is now JOI, with new add-on IDs (plugin.video.joi, script.joi.scrapers, script.joi.artwork) and new artwork.
+On first start JOI brings over your XXX-O-DUS favourites, history, settings and downloads.
+Uninstall XXX-O-DUS afterwards; it no longer receives updates.
+
+
+[COLOR aqua]Earlier, as XXX-O-DUS 99.00.038 / scrapers 99.00.024:[/COLOR]
+
+
+[COLOR yellow]FIXED (from a user log)[/COLOR]
+[COLOR white]Live XXX Channels: the site moved its listing; channels load again[/COLOR]
+[COLOR white]Pandamovies: moved to pandamovies.pw (the old domain blocks UK visitors)[/COLOR]
+[COLOR white]Watchpornfree: moved to watchpornfree.info (the old domain no longer exists)[/COLOR]
+[COLOR white]Freeomovie and other sites: Next Page found more reliably[/COLOR]
+[COLOR white]Chaturbate: All / Female / Male / Couples / Trans rooms listed directly; tags from the tag list; Next Page works[/COLOR]
+[COLOR white]Sites that demand age verification or block your country now say so instead of "Scraping Error", and no longer dump whole web pages into the log[/COLOR]
+
+
+[COLOR aqua]JOI : 99.00.037[/COLOR]
+
+[COLOR aqua]SCRAPERS : 99.00.023[/COLOR]
+
+
+[COLOR yellow]NEW[/COLOR]
+[COLOR white]11 more sites in Tubes and Search, merged from Cum With Me: Xhamster, ClipHunter, CumLouder, Fux, MrDeepFakes, Porn300, PornerBros, PornTube, Shameless, Thumbzilla, TubeWolf[/COLOR]
+
+[COLOR yellow]FIXED[/COLOR]
+[COLOR white]Monitored Performers showed everyone as offline or "Error Checking"[/COLOR]
+[COLOR white]Performer online alerts: skipped when the room had no subject, only fired once per Kodi session, and stopped if the list was empty at startup[/COLOR]
+
+[COLOR yellow]REMOVED[/COLOR]
+[COLOR white]First-run install counter (bit.ly) and three unused links to outside servers[/COLOR]
+
+
+[COLOR aqua]JOI : 99.00.036[/COLOR]
+
+[COLOR aqua]SCRAPERS : 99.00.022[/COLOR]
+
+
+[COLOR yellow]FIXED (sandbox test pass)[/COLOR]
+[COLOR white]A site that is down or changed no longer leaves a spinner and a blank screen: Kodi goes back to the previous list[/COLOR]
+[COLOR white]Selecting a ----- separator row raised an error[/COLOR]
+[COLOR white]Watch History stayed empty for most sites (Xvideos, Xnxx, Chaturbate and others)[/COLOR]
+[COLOR white]Chaturbate Monitored Performers crashed on Linux (data saved to the wrong folder)[/COLOR]
+[COLOR white]Chaturbate Follow User never found anyone[/COLOR]
+[COLOR white]Playing a video from a site that is down showed a traceback instead of a message[/COLOR]
+[COLOR white]Removing favourites, history, search terms, downloads or performers with an apostrophe in the name failed[/COLOR]
+[COLOR white]Downloads work again for sites that serve plain video files (streaming-only sites cannot be downloaded)[/COLOR]
+[COLOR white]Default download folder was a Windows path that made a strange folder on Linux and Android[/COLOR]
+[COLOR white]Refresh and notification commands used the XBMC. prefix that Kodi 19+ ignores[/COLOR]
+
+
+[COLOR aqua]JOI : 99.00.035[/COLOR]
+
+[COLOR aqua]SCRAPERS : 99.00.021[/COLOR]
+
+
+[COLOR yellow]FIXED[/COLOR]
+[COLOR white]Cleaner look: no background images, menu text uses the skin colour, smaller centred icons with rounded corners[/COLOR]
+[COLOR white]Renamed Your History to Watch History and Your Favourites to Favourites[/COLOR]
+[COLOR white]New JOI Tools menu: View Changelog, Check Health, Parental Controls, JOI Settings, Reset[/COLOR]
+[COLOR white]Removed the Welcome, Maintained By and Report Issues entries from the main menu[/COLOR]
+[COLOR white]Blank screen on first open with skins that lock views (e.g. Bingie): menus are no longer tagged as movies and no Estuary view IDs are forced[/COLOR]
+[COLOR white]Logging crashed on Python 3 and hid every scraper error ("name 'unicode' is not defined")[/COLOR]
+[COLOR white]Freemovie crashed building its list (KeyError: 1)[/COLOR]
+[COLOR white]Chaturbate menu failed when the site returned a non-JSON page[/COLOR]
+[COLOR white]ZZCartoon playback crashed when no stream was found (IndexError)[/COLOR]
+[COLOR white]Pandamovies, Youjizz, Vrsmash, Eporner, Submityourflix: undefined-name crashes[/COLOR]
+[COLOR white]Chaturbate "Search By Username" and downloader link selection crashed[/COLOR]
+[COLOR white]Check JOI Health no longer reports a failed directory[/COLOR]
+[COLOR white]Cache returned nothing for non-literal results[/COLOR]
+[COLOR white]Removed ~400 invalid escape sequences (SyntaxWarning on Python 3.12+)[/COLOR]
+[COLOR white]No more "addons must not activate DialogBusy" warnings[/COLOR]
+[COLOR white]Listings use InfoTagVideo instead of the deprecated setInfo()/addStreamInfo()[/COLOR]
+
+
+[COLOR pink]Welcome To JOI[/COLOR]
+
+[COLOR aqua]JOI : Current Version 5.00.025[/COLOR]
+
+[COLOR aqua]SCRAPERS : Current Version 5.00.018[/COLOR]
+
+
+[COLOR yellow]FIXED[/COLOR]
+[COLOR white]Pornhub - Gay[/COLOR]
+[COLOR white]YouPorn[/COLOR]
+[COLOR white]Tube8[/COLOR]
+[COLOR white]PornDig[/COLOR]
+[COLOR white]Anysex[/COLOR]
+
+[COLOR yellow]BUGS KNOWN[/COLOR]
+
+[COLOR red]No Known Issues At The Moment, If Any Report to [COLOR pink]@Nemzzy668 on Twitter[/COLOR]
