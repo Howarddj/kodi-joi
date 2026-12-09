@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="repository.joi" name="JOI Repository" version="1.0.0" provider-name="Howarddj">
+<addon id="repository.joi" name="JOI Repository" version="1.0.1" provider-name="Howarddj">
   <extension point="xbmc.addon.repository" name="JOI Repository">
     <!-- This repo: patched JOI, its Stream Army modules, artwork, and pinned ResolveURL copies -->
     <dir>

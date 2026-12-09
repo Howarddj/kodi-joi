@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="script.joi.artwork" version="1.0.0" name="JOI Artwork" provider-name="Original Echo Coder // Maintained NOW by @Nemzzy668">
+<addon id="script.joi.artwork" version="1.0.1" name="JOI Artwork" provider-name="Original Echo Coder // Maintained NOW by @Nemzzy668">
 	<requires>
 		<!-- <import addon="xbmc.python" version="2.24.0"/> -->
 	</requires>

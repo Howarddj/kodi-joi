@@ -6,8 +6,8 @@ A Kodi repository with JOI (formerly XXX-O-DUS) and every non-official add-on it
 
 1. In Kodi go to **Settings → File manager → Add source** and enter
    `https://raw.githubusercontent.com/Howarddj/kodi-joi/main/`
-   (or download `repository.joi-1.0.0.zip` from this repo).
-2. **Add-ons → Install from zip file** → pick `repository.joi-1.0.0.zip`.
+   (or download `repository.joi-1.0.1.zip` from this repo).
+2. **Add-ons → Install from zip file** → pick `repository.joi-1.0.1.zip`.
 3. **Add-ons → Install from repository → JOI Repository → Video add-ons → JOI**.
    Kodi installs all dependencies automatically.
 
@@ -25,14 +25,14 @@ Kodi favourites or skin widgets that point at XXX-O-DUS need to be added again f
 
 | Add-on | Version | Source | Changes |
 |---|---|---|---|
-| `plugin.video.joi` | 1.0.0 | Stream Army XXX-O-DUS 5.00.028 | Patched and renamed (see below) |
-| `script.module.echo` | 99.00.004 | Stream Army 5.00.000 | Patched |
-| `script.joi.scrapers` | 1.0.0 | Stream Army XXX-O-DUS Scrapers 5.00.020 | Patched; 11 sites added from Cum With Me |
-| `script.module.nemzzy` | 99.00.000 | Stream Army 12.00.000 | Patched |
-| `script.joi.artwork` | 1.0.0 | Stream Army XXX-O-DUS Artwork 5.00.001 | Icons restyled (smaller, centred, rounded); new JOI icon |
+| `plugin.video.joi` | 1.0.1 | Stream Army XXX-O-DUS 5.00.028 | Patched and renamed (see below) |
+| `script.module.echo` | 99.00.005 | Stream Army 5.00.000 | Patched |
+| `script.joi.scrapers` | 1.0.1 | Stream Army XXX-O-DUS Scrapers 5.00.020 | Patched; 11 sites added from Cum With Me |
+| `script.module.nemzzy` | 99.00.001 | Stream Army 12.00.000 | Patched |
+| `script.joi.artwork` | 1.0.1 | Stream Army XXX-O-DUS Artwork 5.00.001 | Menu, dialog and add-on artwork redrawn as JOI artwork |
 | `script.module.resolveurl` | 5.1.214 | Gujal00 | Unchanged |
 | `script.module.resolveurl.xxx` | 2.1.44 | Gujal00 | Unchanged |
-| `repository.joi` | 1.0.0 | — | This repository |
+| `repository.joi` | 1.0.1 | — | This repository |
 
 The repository add-on also points at Gujal00's upstream ResolveURL repository, so ResolveURL and ResolveURL-XXX keep updating.
 The other required modules (`requests`, `six`, `kodi-six`, `beautifulsoup4`, `html5lib`, `pyxbmct`, `inputstreamhelper`, `pyqrcode`) come from Kodi's official repository.
@@ -101,4 +101,4 @@ This regenerates `zips/`, `zips/addons.xml`, `zips/addons.xml.md5` and the repos
 
 ## Licence
 
-The add-ons are GPL-3.0 (see `LICENSE` and each add-on's own licence file). The JOI icons and fanart are original artwork made with `tools/make_joi_art.py` (Cardo and Montserrat fonts, SIL Open Font License).
+The add-ons are GPL-3.0 (see `LICENSE` and each add-on's own licence file). All JOI artwork is original, drawn by `tools/make_joi_art.py` (Montserrat font, SIL Open Font License).

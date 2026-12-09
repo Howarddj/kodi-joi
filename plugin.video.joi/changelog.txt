@@ -1,5 +1,11 @@
 [COLOR pink]Welcome To JOI[/COLOR]
 
+[COLOR aqua]JOI : 1.0.1 (Kodi 22 / 23 patched build)[/COLOR]
+
+[COLOR yellow]NEW ARTWORK[/COLOR]
+All JOI artwork redrawn in a clean, modern style: menu icons, add-on and module icons, fanart, dialog backgrounds and the issues dialog.
+
+
 [COLOR aqua]JOI : 1.0.0 (Kodi 22 / 23 patched build)[/COLOR]
 
 [COLOR aqua]SCRAPERS : 1.0.0[/COLOR]
