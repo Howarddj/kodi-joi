@@ -41,6 +41,8 @@ def main(argv=None):
         argv = sys.argv
     queries = utils.parse_query(sys.argv[2])
     mode = queries.get('mode', None)
+    if mode == '900':
+        from resources.lib.modules import selftest  # scraper self-test (Settings > Developer)
     utils.url_dispatcher.dispatch(mode, queries)
     if kodi.get_setting('dev_debug') == 'true':
         utils.url_dispatcher.showmodes()

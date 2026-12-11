@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addon id="plugin.video.joi" 
 	     name="JOI" 
-	     version="1.0.1"
+	     version="1.0.2"
 	     provider-name="Originally By : Echo Coder :: Revived By @Nemzzy668">
   <requires>
     <!-- Patched Kodi 22 builds of these three live only in the JOI Piers repository; the
@@ -29,7 +29,7 @@
   </extension> 
   <extension point="xbmc.addon.metadata">
     <platform>all</platform>
-    <news>1.0.1: all artwork redrawn in a clean, modern style (no more pink); no code changes. 1.0.0: XXX-O-DUS renamed to JOI (new add-on ID plugin.video.joi). On first start JOI brings over your XXX-O-DUS favourites, history, settings and downloads; XXX-O-DUS can then be uninstalled.</news>
+    <news>1.0.2: new Settings > Developer > Test all scrapers (writes results to kodi.log). 1.0.1: all artwork redrawn in a clean, modern style (no more pink); no code changes. 1.0.0: XXX-O-DUS renamed to JOI (new add-on ID plugin.video.joi). On first start JOI brings over your XXX-O-DUS favourites, history, settings and downloads; XXX-O-DUS can then be uninstalled.</news>
     <summary lang="en">[B]Addon Originally Created By EchoCoder, Now Maintained by @Nemzzy668 :: Massive Credit to @_PYDEV_ KingKong for the pyxbmct work to provide a stunning interface to view the dialogs in this addon and the GitHub issues! Also A huge credit to jokstergfx for the icons and fanarts in this addon and many others! Thank you![/B]</summary>
     <description lang="en">[COLOR white]JOI scrapes many websites to bring you hundreds of thousands of videos. Features of the addon include, history monitoring, favourites, downloadable videos, parental controls and more![/COLOR]
 

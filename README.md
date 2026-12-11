@@ -25,7 +25,7 @@ Kodi favourites or skin widgets that point at XXX-O-DUS need to be added again f
 
 | Add-on | Version | Source | Changes |
 |---|---|---|---|
-| `plugin.video.joi` | 1.0.1 | Stream Army XXX-O-DUS 5.00.028 | Patched and renamed (see below) |
+| `plugin.video.joi` | 1.0.2 | Stream Army XXX-O-DUS 5.00.028 | Patched and renamed (see below) |
 | `script.module.echo` | 99.00.005 | Stream Army 5.00.000 | Patched |
 | `script.joi.scrapers` | 1.0.1 | Stream Army XXX-O-DUS Scrapers 5.00.020 | Patched; 11 sites added from Cum With Me |
 | `script.module.nemzzy` | 99.00.001 | Stream Army 12.00.000 | Patched |
@@ -88,6 +88,10 @@ Cum With Me was added in this repository's history and later dropped. Its 11 sit
 ## Cumination add-ons (moved)
 
 Cumination Bingie posters now lives in its own repository, [Howarddj/kodi-cumination-addons](https://github.com/Howarddj/kodi-cumination-addons), together with Cumination History. Install `repository.cumination.addons` from there to keep receiving updates.
+
+## Testing the scrapers
+
+In Kodi: JOI settings, Developer, **Test all scrapers**. It checks each site, menu, video list, search and one video link, and writes `JOI SELFTEST` lines (PASS / FAIL with the reason) to `kodi.log` and to `selftest.txt` in the add-on data folder. Upload either to get failures fixed.
 
 ## Rebuilding
 

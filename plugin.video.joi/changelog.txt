@@ -1,5 +1,11 @@
 [COLOR pink]Welcome To JOI[/COLOR]
 
+[COLOR aqua]JOI : 1.0.2 (Kodi 22 / 23 patched build)[/COLOR]
+
+[COLOR yellow]SCRAPER TEST[/COLOR]
+New Settings > Developer > Test all scrapers. It checks every site, menu, video list, search and video link, and writes PASS / FAIL lines starting JOI SELFTEST to kodi.log (and selftest.txt in the add-on data folder).
+
+
 [COLOR aqua]JOI : 1.0.1 (Kodi 22 / 23 patched build)[/COLOR]
 
 [COLOR yellow]NEW ARTWORK[/COLOR]

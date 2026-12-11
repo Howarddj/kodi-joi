@@ -29,6 +29,9 @@
 
     <category label="[COLOR grey]Developer[/COLOR]">
         <setting id="dev_debug" type="bool" label="[COLOR white]Developer Debug:[/COLOR]" default="false"/>
+        <setting type="lsep" label="[COLOR dodgerblue][B]Scraper Test[/B][/COLOR]"/>
+        <setting type="lsep" label="[COLOR white]Checks every scraper and writes the results to kodi.log (search for JOI SELFTEST).[/COLOR]"/>
+        <setting type="action" label="[COLOR white]Test all scrapers[/COLOR]" action="RunPlugin(plugin://plugin.video.joi/?mode=900)" option="close"/>
         <setting id="dev_scrapers" type="bool" label="[COLOR white]Disable Scraper Check:[/COLOR]" default="false"/>
         <setting id="pin" type="text" default="EXPIRED" visible="false" />
 		<setting id="pinused" type="text" label="Current Pin : " default="false" visible="false"/>
