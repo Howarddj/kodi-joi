@@ -346,7 +346,7 @@ def glyph_tile(fn, caption=None, size=512):
     c = Canvas(span=0.42 if caption else 0.54, dy=-0.07 if caption else 0.0)
     fn(c)
     if caption:
-        text(c.d, caption, c.n / 2.0, c.n * 0.80, c.n * 0.062, tracking=0.5, weight=500)
+        text(c.d, caption, c.n / 2.0, c.n * 0.80, c.n * 0.062 * min(1.0, 11.0 / len(caption)), tracking=0.5, weight=500)
     return silver(c.im, box=c.im.getbbox()).resize((size, size), Image.LANCZOS)
 
 
@@ -459,11 +459,17 @@ def badge_label(name):
 # ------------------------------------------------------------------------------------------ job runner
 def save(img, rel):
     path = os.path.join(ROOT, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     if rel.endswith('.jpg'):
         img.convert('RGB').save(path, quality=92, optimize=True, subsampling=0)
     else:
         img.save(path, optimize=True)
     return path
+
+
+# sites JOI added itself (folder name = lower-case site name, as the Movies menu looks it up)
+SITES = [('watchpornx', 'WATCHPORNX'), ('fullxcinema', 'FULLXCINEMA'), ('paradisehill', 'PARADISEHILL'),
+         ('classicadultcinema', 'CLASSICADULTCINEMA'), ('perverzija', 'PERVERZIJA')]
 
 
 def run(groups, preview=None):
@@ -481,6 +487,10 @@ def run(groups, preview=None):
         made['script.module.echo/fanart.jpg'] = fanart('ECHO')
         made['script.module.nemzzy/icon.png'] = glyph_tile(g_layers, 'NEMZZY')
         made['script.module.nemzzy/fanart.jpg'] = fanart('NEMZZY')
+    if 'sites' in groups:
+        for folder, caption in SITES:
+            made['script.joi.artwork/resources/art/%s/icon.png' % folder] = glyph_tile(g_movies, caption)
+            made['script.joi.artwork/resources/art/%s/fanart.jpg' % folder] = fanart(caption)
     if 'main' in groups:
         base = 'script.joi.artwork/resources/art/main/'
         made[base + 'icon.png'] = logo_tile()
@@ -530,7 +540,7 @@ def sheet(folder, made):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--only', default='addons,modules,main,dialog,issues')
+    ap.add_argument('--only', default='addons,modules,main,dialog,issues,sites')
     ap.add_argument('--preview')
     a = ap.parse_args()
     run(set(a.only.split(',')), a.preview)

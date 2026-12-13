@@ -165,6 +165,10 @@ class _Patched(object):
         self._set(xbmc, 'Player', _Player)
         _Player.cap = cap
         self._set(history, 'addHistory', noop)
+        try:
+            from resources.lib.modules import moviesites
+            self._set(moviesites, 'AUTO', True)          # never wait on a selection dialog
+        except Exception: pass
         return self
 
     def __exit__(self, *exc):

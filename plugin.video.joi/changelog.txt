@@ -1,5 +1,13 @@
 [COLOR pink]Welcome To JOI[/COLOR]
 
+[COLOR aqua]JOI : 1.0.3 (Kodi 22 / 23 patched build)[/COLOR]
+
+[COLOR aqua]SCRAPERS : 1.0.2[/COLOR]
+
+[COLOR yellow]NEW MOVIE SITES[/COLOR]
+Five full-length movie sites added under Movies: WatchPornX, FullXCinema, ParadiseHill (multi-part films), ClassicAdultCinema and Perverzija (HLS, needs InputStream Adaptive). All are covered by Settings > Developer > Test all scrapers.
+
+
 [COLOR aqua]JOI : 1.0.2 (Kodi 22 / 23 patched build)[/COLOR]
 
 [COLOR yellow]SCRAPER TEST[/COLOR]
