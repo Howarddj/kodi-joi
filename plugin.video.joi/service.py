@@ -1,6 +1,4 @@
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
-from resources.lib.modules import migrate  # JOI: one-time move of XXX-O-DUS data, before anything creates new files
-migrate.run()
 from six.moves.urllib.parse import parse_qs, quote_plus, urlparse, parse_qsl, unquote_plus
 from six import PY2
 import  re, os, time, urllib

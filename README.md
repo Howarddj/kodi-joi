@@ -1,6 +1,6 @@
 # JOI for Kodi 22 "Piers"
 
-A Kodi repository with JOI (formerly XXX-O-DUS) and every non-official add-on it depends on, patched to run on Kodi 22 / 23 (Python 3.14).
+A Kodi repository with JOI and every non-official add-on it depends on, patched to run on Kodi 22 / 23 (Python 3.14).
 
 ## Install
 
@@ -11,25 +11,15 @@ A Kodi repository with JOI (formerly XXX-O-DUS) and every non-official add-on it
 3. **Add-ons → Install from repository → JOI Repository → Video add-ons → JOI**.
    Kodi installs all dependencies automatically.
 
-## Coming from XXX-O-DUS
-
-JOI is XXX-O-DUS renamed, with new add-on IDs (`plugin.video.joi`, `script.joi.scrapers`, `script.joi.artwork`, `repository.joi`), so Kodi treats it as a new add-on rather than an update.
-
-1. Your existing XXX-O-DUS Piers Repository keeps working (GitHub forwards the old address): install **JOI** from it, or install `repository.joi` first and use that.
-2. Open JOI once. On its first start it brings over your XXX-O-DUS favourites, history, monitored performers, settings and downloads (the downloads folder is moved, not copied).
-3. Uninstall XXX-O-DUS, XXX-O-DUS Scrapers, XXX-O-DUS Artwork and the XXX-O-DUS Piers Repository. When Kodi asks whether to remove XXX-O-DUS's data, you can say yes; JOI has its own copy.
-
-Kodi favourites or skin widgets that point at XXX-O-DUS need to be added again from JOI.
-
 ## What's in the repository
 
 | Add-on | Version | Source | Changes |
 |---|---|---|---|
-| `plugin.video.joi` | 1.0.3 | Stream Army XXX-O-DUS 5.00.028 | Patched and renamed (see below) |
+| `plugin.video.joi` | 1.0.4 | Stream Army 5.00.028 | Patched and renamed (see below) |
 | `script.module.echo` | 99.00.005 | Stream Army 5.00.000 | Patched |
-| `script.joi.scrapers` | 1.0.2 | Stream Army XXX-O-DUS Scrapers 5.00.020 | Patched; 11 sites added from Cum With Me |
+| `script.joi.scrapers` | 1.0.2 | Stream Army Scrapers 5.00.020 | Patched; 11 sites added from Cum With Me |
 | `script.module.nemzzy` | 99.00.001 | Stream Army 12.00.000 | Patched |
-| `script.joi.artwork` | 1.0.2 | Stream Army XXX-O-DUS Artwork 5.00.001 | Menu, dialog and add-on artwork redrawn as JOI artwork |
+| `script.joi.artwork` | 1.0.2 | Stream Army Artwork 5.00.001 | Menu, dialog and add-on artwork redrawn as JOI artwork |
 | `script.module.resolveurl` | 5.1.214 | Gujal00 | Unchanged |
 | `script.module.resolveurl.xxx` | 2.1.44 | Gujal00 | Unchanged |
 | `repository.joi` | 1.0.1 | — | This repository |
@@ -66,24 +56,22 @@ The patched shared modules (`script.module.echo`, `script.module.nemzzy`) use ve
   * SQL deletes built by string formatting failed on names containing an apostrophe
   * the default download folder was a Windows path
   * `XBMC.`-prefixed built-ins, which Kodi 19+ ignores
-* **99.00.037** (as XXX-O-DUS):
+* **99.00.037** (before 1.0.0):
   * 11 sites merged from Cum With Me (see below)
   * Monitored Performers and its online alerts fixed
   * the first-run `bit.ly` install counter removed, along with three unused links to outside servers
   * the only outside list still fetched is the "sexmovies" section's own pastebin page
-* **99.00.038** (as XXX-O-DUS, from a user's kodi.log):
+* **99.00.038** (before 1.0.0, from a user's kodi.log):
   * Live XXX Channels, Pandamovies (now `.pw`), Watchpornfree (now `.info`), Freeomovie Next Page and the Chaturbate menus fixed
   * pages that are UK age-verification gates or Cloudflare country blocks are recognised and reported as such, and are no longer written to the log in full
   * in the UK, Aylo's sites (Pornhub, Pornhub Gay, YouPorn, Redtube, Tube8, Thumbzilla) refuse visitors without an account verified before 2 February 2026; no add-on change can get round that
-* **1.0.0:** renamed from XXX-O-DUS to JOI, with new add-on IDs, new icons and fanart, and a one-time move of XXX-O-DUS data on first start.
+* **1.0.0:** renamed to JOI, with new add-on IDs, new icons and fanart.
 * **Kept:** the first-run 18+ confirmation and the optional parental-control lock.
 * **Readable source:** the obfuscated `default.py`, `menus.py` and `lover.py` were replaced with readable source.
 
-`patches/xxx-o-dus-all-changes.diff` has every change up to 99.00.038, against Stream Army's originals (so it uses the original XXX-O-DUS add-on IDs and paths); for formerly obfuscated files it compares against the decoded originals.
-
 ## Cum With Me (merged and removed)
 
-Cum With Me was added in this repository's history and later dropped. Its 11 sites that XXX-O-DUS lacked are now among JOI's Tubes, with their site code in `script.joi.scrapers/lib/cwm_engines/`. Its other sources (the live-channel site, Chaturbate, Pandamovies and 9 tube sites) were already in XXX-O-DUS (now JOI), and so was its main feature, favourite performers with online alerts (Live Cams → Monitored Performers). If you installed it, uninstall it from **Video add-ons**: it will receive no further updates.
+Cum With Me was added in this repository's history and later dropped. Its 11 sites that JOI lacked are now among JOI's Tubes, with their site code in `script.joi.scrapers/lib/cwm_engines/`. Its other sources (the live-channel site, Chaturbate, Pandamovies and 9 tube sites) were already in JOI, and so was its main feature, favourite performers with online alerts (Live Cams → Monitored Performers). If you installed it, uninstall it from **Video add-ons**: it will receive no further updates.
 
 ## Cumination add-ons (moved)
 
