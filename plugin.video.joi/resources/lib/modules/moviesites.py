@@ -150,6 +150,16 @@ def content(S, url, searched=False):
         log_utils.log('Error getting next page for %s :: Error: %s' % (S.name, str(e)), log_utils.LOGERROR)
 
 
+
+def _diag(html, page):
+    """When no player is found, log what the page does contain so the scraper can be fixed from the log."""
+    try:
+        bits = re.findall(r'<(?:iframe|video|source|embed)\b[^>]*>', html or '', re.I)
+        bits += re.findall(r'<[^>]+(?:player|data-servers|data-src|data-video)[^>]*>', html or '', re.I)[:12]
+        bits += ['SCRIPT ' + u for u in re.findall(r'<script[^>]+src="([^"]+)"', html or '', re.I)[:12]]
+        log_utils.log('No player on %s (page %d bytes) :: %s' % (page, len(html or ''), ' || '.join(b[:260] for b in bits[:25]) or 'no player-like tags at all'), log_utils.LOGERROR)
+    except Exception: pass
+
 # --------------------------------------------------------------------------- playing (mode 820)
 @utils.url_dispatcher.register('820', ['url'], ['name', 'iconimage'])
 def play_mode(url, name=None, iconimage=None):
@@ -359,7 +369,7 @@ def watchpornx(menu_mode, content_mode):
         s = requests.Session(); s.headers['User-Agent'] = UA
         html = fetch(page, session=s)
         tag = re.search(r'<div[^>]+class="hlm[^>]*>', html)
-        if not tag: raise Fail('Player not found on the page')
+        if not tag: _diag(html, page); raise Fail('Player not found on the page')
         attrs = dict(re.findall(r'(\w[\w-]*)="([^"]*)"', tag.group(0)))
         raw = re.search(r'data-servers="([^"]+)"', html)
         try: servers = json.loads(raw.group(1).replace('&quot;', '"')) if raw else []
@@ -406,8 +416,9 @@ def fullxcinema(menu_mode, content_mode):
         return [(p, n, '') for p, n in re.findall(r'<a href="([^"]+)".+?aria-label="([^"]+)"', h, FLAGS)], None
 
     def resolve(page):
-        m = re.search(r'player">\s*<iframe src="([^"]+)"', get(page, base), FLAGS)
-        if not m: raise Fail('Player not found on the page')
+        html = get(page, base)
+        m = re.search(r'player">\s*<iframe src="([^"]+)"', html, FLAGS)
+        if not m: _diag(html, page); raise Fail('Player not found on the page')
         link = urljoin(page, m.group(1))
         if resolveurl.HostedMediaFile(link).valid_url():
             return {'hosters': [(urlparse(link).netloc, link)]}
@@ -482,7 +493,7 @@ def classicadultcinema(menu_mode, content_mode):
     def resolve(page):
         html = get(page, base)
         m = re.search(r'<iframe[^>]+src="([^"]+)"', html, FLAGS)
-        if not m: raise Fail('Player not found on the page')
+        if not m: _diag(html, page); raise Fail('Player not found on the page')
         embed = urljoin(page, m.group(1))
         eh = get(embed, page)
         token = re.search(r"const _t = '([^']+)'", eh)

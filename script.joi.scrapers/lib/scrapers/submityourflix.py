@@ -44,7 +44,7 @@ def menu():
 		try:
 			name = i.img['alt']
 			url2 = i.a['href']
-			icon = i.img['data-src']
+			icon = (i.img.get('data-src') or i.img.get('data-original') or i.img.get('src') or '')
 			fanarts = translatePath(os.path.join('special://home/addons/script.joi.artwork', 'resources/art/%s/fanart.jpg' % base_name))
 			dirlst.append({'name': name, 'url': url2, 'mode': player_mode, 'icon': icon, 'fanart': fanarts, 'folder': False})
 		except Exception as e:
@@ -80,7 +80,7 @@ def content(url,searched=False):
 		try:
 			name = i.img['alt']
 			url2 = i.a['href']
-			icon = i.img['data-src']
+			icon = (i.img.get('data-src') or i.img.get('data-original') or i.img.get('src') or '')
 			fanarts = translatePath(os.path.join('special://home/addons/script.joi.artwork', 'resources/art/%s/fanart.jpg' % base_name))
 			dirlst.append({'name': name, 'url': url2, 'mode': player_mode, 'icon': icon, 'fanart': fanarts, 'folder': False})
 		except Exception as e:

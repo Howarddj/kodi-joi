@@ -154,6 +154,11 @@ class _Patched(object):
             return real_request(url, *args, **kwargs)
         self._set(client, 'request', request)
 
+        # dialogs that ask which link/quality to use: answer "first" so the test is not left waiting
+        pick_first = lambda *a, **k: 0
+        for d in (getattr(kodi, 'dialog', None), ):
+            if d is not None: self._set(d, 'select', pick_first)
+        self._set(xbmcgui.Dialog, 'select', pick_first)
         noop = lambda *a, **k: None
         self._set(xbmcplugin, 'endOfDirectory', noop)
         self._set(xbmcplugin, 'setContent', noop)
@@ -215,8 +220,9 @@ def _check_site(base):
         if want != got: detail += ', REDIRECTS TO %s' % got
     except Exception: pass
     block = log_utils.blocked_reason(text)
-    if block: return False, text, '%s (%s)' % (detail, block), True
-    if r.status_code >= 400: return False, text, detail, True
+    if r.status_code >= 400: return False, text, '%s%s' % (detail, ' (%s)' % block if block else ''), True
+    # A page that only *looks* like a gate is a warning here; the menu and list steps decide for real
+    if block: detail += '  [WARNING: looks like "%s" but this alone is not a failure]' % block
     return True, text, detail, True
 
 

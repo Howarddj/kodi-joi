@@ -1078,7 +1078,9 @@ class streamer:
         licence = re.findall(r'''license_code:\s+['"](.*?)['"]''',link,flags=re.DOTALL)[0]
         from resources.lib.modules import fundec
         decrypt = fundec.decryptHash(play, licence, 16)
-        follow = ('%s?rnd=%s' % (decrypt,rnd))
+        if decrypt.startswith('//'): decrypt = 'https:' + decrypt
+        elif not re.match(r'https?://', decrypt): decrypt = 'https://' + decrypt.lstrip('/')
+        follow = ('%s%srnd=%s' % (decrypt, '&' if '?' in decrypt else '?', rnd))
         link2 = requests.get(follow,headers=headers,stream=True)
         play2 = link2.url
         xbmc.Player().play(play2)
@@ -1256,15 +1258,29 @@ class streamer:
             source = re.findall(pattern,link,flags=re.DOTALL)[0]
             xbmc.Player ().play(source)
         except: dialog.notification('JOI', '[COLOR yellow]Performer Is Offline[/COLOR]', xbmcgui.NOTIFICATION_INFO, 5000)
-    def xvideos(self, url):
+    def _html5player(self, url, offline_msg):
+        """xvideos / xnxx share one player: HLS first, then the plain mp4 links the page also carries."""
         try:
-            Headers = {'User-Agent' : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.113 Safari/537.36' }
-            pattern = r'''['"]([^'"]+m3u8)['"]'''
-            link = requests.get(url,headers=Headers).text
-            source = re.findall(pattern,link,flags=re.DOTALL)[0]
-            xbmc.Player ().play(source)
-        except: dialog.notification('JOI', '[COLOR yellow]Couldn\'t resolve Link[/COLOR]', xbmcgui.NOTIFICATION_INFO, 5000)
-    
+            Headers = {'User-Agent' : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36' }
+            link = requests.get(url, headers=Headers, timeout=20).text
+            source = None
+            for pat in (r"setVideoHLS\(\s*['\"]([^'\"]+)['\"]",
+                        r"setVideoUrlHigh\(\s*['\"]([^'\"]+)['\"]",
+                        r"setVideoUrlLow\(\s*['\"]([^'\"]+)['\"]",
+                        r"['\"]([^'\"]+\.m3u8[^'\"]*)['\"]"):
+                m = re.search(pat, link)
+                if m: source = m.group(1); break
+            if not source:
+                log_utils.log('No stream found on %s (page %d bytes, title: %s)' % (url, len(link), (re.findall(r'<title>(.*?)</title>', link, re.S) or ['none'])[0][:80]), log_utils.LOGERROR)
+                raise ValueError('no stream')
+            xbmc.Player().play(source)
+        except Exception as e:
+            log_utils.log('Could not resolve %s :: %s: %s' % (url, type(e).__name__, e), log_utils.LOGERROR)
+            dialog.notification('JOI', offline_msg, xbmcgui.NOTIFICATION_INFO, 5000)
+
+    def xvideos(self, url):
+        self._html5player(url, '[COLOR yellow]Couldn\'t resolve Link[/COLOR]')
+
     def motherless(self, url):
         try:
             Headers = {'User-Agent' : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.113 Safari/537.36' }
@@ -1275,13 +1291,7 @@ class streamer:
             xbmc.Player ().play(source)
         except: dialog.notification('JOI', '[COLOR yellow]Performer Is Offline[/COLOR]', xbmcgui.NOTIFICATION_INFO, 5000)
     def xnxx(self, url):
-        try:
-            Headers = {'User-Agent' : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.113 Safari/537.36' }
-            pattern = r'''setVideoHLS.*?['"](.*?.m3u8)['"]'''
-            link = requests.get(url,headers=Headers).text
-            source = re.findall(pattern,link,flags=re.DOTALL)[0]
-            xbmc.Player ().play(source)
-        except: dialog.notification('JOI', '[COLOR yellow]Video Is Offline[/COLOR]', xbmcgui.NOTIFICATION_INFO, 5000)
+        self._html5player(url, '[COLOR yellow]Video Is Offline[/COLOR]')
     
     def adult_tv(self, url):
         try:

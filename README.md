@@ -15,9 +15,9 @@ A Kodi repository with JOI and every non-official add-on it depends on, patched 
 
 | Add-on | Version | Source | Changes |
 |---|---|---|---|
-| `plugin.video.joi` | 1.0.4 | Stream Army 5.00.028 | Patched and renamed (see below) |
+| `plugin.video.joi` | 1.0.5 | Stream Army 5.00.028 | Patched and renamed (see below) |
 | `script.module.echo` | 99.00.005 | Stream Army 5.00.000 | Patched |
-| `script.joi.scrapers` | 1.0.2 | Stream Army Scrapers 5.00.020 | Patched; 11 sites added from Cum With Me |
+| `script.joi.scrapers` | 1.0.3 | Stream Army Scrapers 5.00.020 | Patched; 11 sites added from Cum With Me |
 | `script.module.nemzzy` | 99.00.001 | Stream Army 12.00.000 | Patched |
 | `script.joi.artwork` | 1.0.2 | Stream Army Artwork 5.00.001 | Menu, dialog and add-on artwork redrawn as JOI artwork |
 | `script.module.resolveurl` | 5.1.214 | Gujal00 | Unchanged |

@@ -11,8 +11,8 @@ import dom_parser2, os,re
 buildDirectory = utils.buildDir #CODE BY NEMZZY AND ECHO
 translatePath = xbmc.translatePath if PY2 else xbmcvfs.translatePath
 filename     = os.path.basename(__file__).split('.')[0]
-base_domain  = 'https://www.8muses.com'
-base_name    = base_domain.replace('www.',''); base_name = re.findall('(?:\\/\\/|\\.)([^.]+)\\.',base_name)[0].title()
+base_domain  = 'https://comics.8muses.com'
+base_name    = '8Muses'
 type         = 'comics'
 
 pic_men_mode = 756

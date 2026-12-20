@@ -27,7 +27,7 @@ class Scraper:
                 name = i.img['alt']
                 media = i['href']
                 if not Base_Domain in media: media=Base_Domain+media
-                icon = i.img['data-src']
+                icon = (i.img.get('data-src') or i.img.get('data-original') or i.img.get('src') or '')
                 if not 'http' in icon: icon='https:'+icon
                 if not Base_Domain in media: media = Base_Domain+media
                 self.content.append({'name' : name, 'url': media, 'image' : icon})
@@ -43,7 +43,7 @@ class Scraper:
             name = i.img['alt']
             media = i['href']
             if not Base_Domain in media: media=Base_Domain+media
-            icon = i.img['data-src']
+            icon = (i.img.get('data-src') or i.img.get('data-original') or i.img.get('src') or '')
             if not 'http' in icon: icon='https:'+icon
             if not Base_Domain in media: media = Base_Domain+media
             if '/porn-video/' in media: self.content.append({'name' : name, 'url': media, 'image' : icon})

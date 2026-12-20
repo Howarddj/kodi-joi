@@ -25,7 +25,7 @@ class Scraper:
             data = soup.find_all('li', class_={'grid__item grid__item--16-9 grid__item--video-thumb'})
             for i in data:
                 title = i.img['alt']
-                icon = i.img['data-src']
+                icon = (i.img.get('data-src') or i.img.get('data-original') or i.img.get('src') or '')
                 media = i.a['href']
                 if not Base_Domain in media: media = Base_Domain+media
                 self.content.append({'name' : title, 'url': media, 'image' : icon})
@@ -39,7 +39,7 @@ class Scraper:
         data = soup.find_all('li', class_={'grid__item grid__item--16-9 grid__item--video-thumb'})
         for i in data:
             title = i.img['alt']
-            icon = i.img['data-src']
+            icon = (i.img.get('data-src') or i.img.get('data-original') or i.img.get('src') or '')
             media = i.a['href']
             if not Base_Domain in media: media = Base_Domain+media
             self.content.append({'name' : title, 'url': media, 'image' : icon})
