@@ -10,6 +10,11 @@ import shutil
 import base64
 import time
 import requests
+try:
+    from resources.lib.modules import sessions
+    sessions.install()   # saved sign-ins, age-gate notices
+except Exception as _e:
+    xbmc.log('JOI: sessions unavailable: %s' % _e, xbmc.LOGERROR)
 from resources.lib.modules import downloaderrepo as tools
 from resources.lib.modules import extract
 from resources.lib.modules import utils
@@ -39,6 +44,8 @@ def main(argv=None):
         argv = sys.argv
     queries = utils.parse_query(sys.argv[2])
     mode = queries.get('mode', None)
+    if mode in ('910', '911', '912'):
+        from resources.lib.modules import sessions_ui  # Settings > Sign-in
     if mode == '900':
         from resources.lib.modules import selftest  # scraper self-test (Settings > Developer)
     utils.url_dispatcher.dispatch(mode, queries)

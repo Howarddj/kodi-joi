@@ -35,6 +35,7 @@ SEARCH_TERM = 'amateur'
 PLAY_MODES = ('801', '803', '810')
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/72.0.3626.121 Safari/537.36'
 _MISSING = object()
+_gate_hint = {}     # scraper -> (its front page looked like an age gate, base address)
 
 
 # --------------------------------------------------------------------------- reporting
@@ -263,6 +264,8 @@ def _test_scraper(name, cap, rep):
 
     # 1. is the site there
     site_ok, _text, detail, reachable = _check_site(base)
+    _why = log_utils.blocked_reason(_text)
+    _gate_hint[name] = (bool(_why and 'age verification' in _why), base)
     (ok if site_ok else bad)('site', '%s  %s' % (base, detail))
     if not reachable:
         info('menu', 'not tried, site unreachable')
@@ -383,6 +386,15 @@ def run():
                       log_utils.LOGERROR if failed else None)
     progress.close()
 
+    from resources.lib.modules import sessions
+    needs_signin = []
+    for n, (f, p) in results.items():
+        hint, base_ = _gate_hint.get(n, (False, None))
+        if not base_: continue
+        if hint and ('menu' in f or 'list' in f):
+            sessions.mark_gate(base_, True); needs_signin.append(n)      # shown as "(sign-in needed)" in the menus
+        elif not hint and 'site' not in f:
+            sessions.mark_gate(base_, False)
     good = sorted(n for n, (f, p) in results.items() if not f and p)
     broken = sorted((n, f) for n, (f, p) in results.items() if f)
     rep.write('===== SUMMARY: %d passed, %d failed%s, %d minutes' % (len(good), len(broken), ' (cancelled)' if cancelled else '', (time.time() - t_start) / 60))
@@ -391,6 +403,7 @@ def run():
     rep.write('PASSED: %s' % (', '.join(good) or 'none'))
     rep.write('FAILED: %s' % (', '.join('%s (%s)' % (n, '+'.join(f)) for n, f in broken) or 'none'),
               log_utils.LOGERROR if broken else None)
+    if needs_signin: rep.write('NEEDS SIGN-IN (age check, see Settings > Sign-in): %s' % ', '.join(sorted(needs_signin)))
     rep.write('===== END')
     rep.save()
 

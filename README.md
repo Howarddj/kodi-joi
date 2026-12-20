@@ -11,11 +11,23 @@ A Kodi repository with JOI and every non-official add-on it depends on, patched 
 3. **Add-ons → Install from repository → JOI Repository → Video add-ons → JOI**.
    Kodi installs all dependencies automatically.
 
+## Age checks and sign-in
+
+Many sites now ask UK visitors for an age check. JOI cannot do the check for you and does not fake it: you pass it on the site, as yourself, and JOI reuses the cookie the site gives you.
+
+* Sites that showed an age check are tagged **(sign-in needed)** in the menus; an empty list says the site needs an age check instead of "No Content Found".
+* **Settings > Sign-in (Age Check):**
+  * **Sign in from your phone (QR code):** scan the code (same Wi-Fi), open the site, pass its check, then send the cookie back with the bookmark on the page, or paste it in the box. The page is served by Kodi only while the QR screen is open, on your local network, behind a one-time secret link.
+  * **Paste a cookie for a site**, and **Manage saved sign-ins**.
+* The cookie and the browser's User-Agent are sent only to that site (some sites tie the cookie to the User-Agent) and stored in `sessions.json` in the add-on data folder. Treat that file like a password.
+
+Limits: some sign-in cookies are hidden from bookmarks (HttpOnly), so use the paste box with the Cookie header from your browser's developer tools; cookies expire, and JOI then says "sign-in has expired"; a cookie does not help against Cloudflare blocks tied to your network, closed sites, or Aylo's verified-account rule unless the account itself is verified. The QR code needs the optional `script.module.qrcode`; without it the screen shows the address to type.
+
 ## What's in the repository
 
 | Add-on | Version | Source | Changes |
 |---|---|---|---|
-| `plugin.video.joi` | 1.0.5 | Stream Army 5.00.028 | Patched and renamed (see below) |
+| `plugin.video.joi` | 1.0.6 | Stream Army 5.00.028 | Patched and renamed (see below) |
 | `script.module.echo` | 99.00.005 | Stream Army 5.00.000 | Patched |
 | `script.joi.scrapers` | 1.0.3 | Stream Army Scrapers 5.00.020 | Patched; 11 sites added from Cum With Me |
 | `script.module.nemzzy` | 99.00.001 | Stream Army 12.00.000 | Patched |

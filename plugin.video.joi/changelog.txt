@@ -1,5 +1,14 @@
 [COLOR pink]Welcome To JOI[/COLOR]
 
+[COLOR aqua]JOI : 1.0.6 (Kodi 22 / 23 patched build)[/COLOR]
+
+[COLOR yellow]NEW: SIGN-IN FOR AGE-CHECKED SITES[/COLOR]
+[COLOR white]Sites that show an age check are tagged "(sign-in needed)" in the menus, and an empty list now says "needs an age check" instead of "No Content Found"[/COLOR]
+[COLOR white]Settings > Sign-in: send the cookie from your own age check or login to JOI by QR code from your phone, paste it, or remove saved ones[/COLOR]
+[COLOR white]The cookie and the browser's User-Agent are sent only to that site and kept only in your Kodi profile[/COLOR]
+[COLOR white]Test all scrapers lists the sites that need a sign-in[/COLOR]
+
+
 [COLOR aqua]JOI : 1.0.5 (Kodi 22 / 23 patched build)[/COLOR]
 
 [COLOR aqua]SCRAPERS : 1.0.3[/COLOR]

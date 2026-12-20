@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addon id="plugin.video.joi" 
 	     name="JOI" 
-	     version="1.0.5"
+	     version="1.0.6"
 	     provider-name="Originally By : Echo Coder :: Revived By @Nemzzy668">
   <requires>
     <!-- Patched Kodi 22 builds of these three live only in the JOI Piers repository; the
@@ -17,6 +17,8 @@
 	<import addon="script.module.beautifulsoup4" />
     <import addon="script.module.html5lib" />
 	<import addon="script.module.six" />
+	<import addon="script.module.qrcode" optional="true"/>
+	<import addon="script.module.pil" optional="true"/>
 	<import addon="script.module.kodi-six" />
 	<import addon="script.module.nemzzy" version="99.00.001"/>
 	<import addon="script.module.inputstreamhelper" />
@@ -29,7 +31,7 @@
   </extension> 
   <extension point="xbmc.addon.metadata">
     <platform>all</platform>
-    <news>1.0.5: fixes from a real test run (Watchmygf play, 8Muses address, sites with missing thumbnails, link-choice prompts in the test) and better logging when a player is not found. 1.0.4: all references to the old name removed; the one-time data import from the old add-on is gone. 1.0.3: five new full-length movie sites (WatchPornX, FullXCinema, ParadiseHill, ClassicAdultCinema, Perverzija) under Movies. 1.0.2: new Settings > Developer > Test all scrapers (writes results to kodi.log). 1.0.1: all artwork redrawn in a clean, modern style (no more pink); no code changes. 1.0.0: new add-on ID plugin.video.joi.</news>
+    <news>1.0.6: new Settings > Sign-in (Age Check): sites that ask for an age check are tagged and say so, and you can give JOI the cookie from your own check (QR code from your phone, paste, or manage). 1.0.5: fixes from a real test run (Watchmygf play, 8Muses address, sites with missing thumbnails, link-choice prompts in the test) and better logging when a player is not found. 1.0.4: all references to the old name removed; the one-time data import from the old add-on is gone. 1.0.3: five new full-length movie sites (WatchPornX, FullXCinema, ParadiseHill, ClassicAdultCinema, Perverzija) under Movies. 1.0.2: new Settings > Developer > Test all scrapers (writes results to kodi.log). 1.0.1: all artwork redrawn in a clean, modern style (no more pink); no code changes. 1.0.0: new add-on ID plugin.video.joi.</news>
     <summary lang="en">[B]Addon Originally Created By EchoCoder, Now Maintained by @Nemzzy668 :: Massive Credit to @_PYDEV_ KingKong for the pyxbmct work to provide a stunning interface to view the dialogs in this addon and the GitHub issues! Also A huge credit to jokstergfx for the icons and fanarts in this addon and many others! Thank you![/B]</summary>
     <description lang="en">[COLOR white]JOI scrapes many websites to bring you hundreds of thousands of videos. Features of the addon include, history monitoring, favourites, downloadable videos, parental controls and more![/COLOR]
 

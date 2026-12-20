@@ -89,6 +89,10 @@ def buildDir(items, content='dirs', cm=None, search=False, stopend=False, isVide
                 except: pass
             else: name = name.replace('file_path','')
             name = _plain(name)
+            try:
+                from resources.lib.modules import sessions
+                name = sessions.tag(name, i)
+            except Exception: pass
             
             item = xbmcgui.ListItem(label=name)
             

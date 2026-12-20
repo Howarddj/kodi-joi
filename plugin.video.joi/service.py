@@ -3,6 +3,10 @@ from six.moves.urllib.parse import parse_qs, quote_plus, urlparse, parse_qsl, un
 from six import PY2
 import  re, os, time, urllib
 import requests  # was used below but never imported
+try:
+    from resources.lib.modules import sessions
+    sessions.install()
+except Exception: pass
 import sqlite3
 translatePath = xbmc.translatePath if PY2 else xbmcvfs.translatePath
 

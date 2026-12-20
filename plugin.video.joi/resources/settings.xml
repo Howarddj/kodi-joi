@@ -27,6 +27,15 @@
         <setting id="chaturbate_band" type="enum" values="Low Bandwidth|High Bandwidth|Always Ask" label="[COLOR white]Default Stream Bandwidth[/COLOR]" default="0"/>
     </category>
 
+    <category label="[COLOR dodgerblue]Sign-in (Age Check)[/COLOR]">
+        <setting type="lsep" label="[COLOR dodgerblue][B]Sites that ask for an age check[/B][/COLOR]"/>
+        <setting type="lsep" label="[COLOR white]JOI cannot do the check for you. Do it on the site yourself, then give JOI the cookie the site sets.[/COLOR]"/>
+        <setting type="lsep" label="[COLOR white]JOI sends it only to that site and keeps it only in your Kodi profile.[/COLOR]"/>
+        <setting type="action" label="[COLOR white]Sign in from your phone (QR code)[/COLOR]" action="RunPlugin(plugin://plugin.video.joi/?mode=910)" option="close"/>
+        <setting type="action" label="[COLOR white]Paste a cookie for a site[/COLOR]" action="RunPlugin(plugin://plugin.video.joi/?mode=911)" option="close"/>
+        <setting type="action" label="[COLOR white]Manage saved sign-ins[/COLOR]" action="RunPlugin(plugin://plugin.video.joi/?mode=912)" option="close"/>
+    </category>
+
     <category label="[COLOR grey]Developer[/COLOR]">
         <setting id="dev_debug" type="bool" label="[COLOR white]Developer Debug:[/COLOR]" default="false"/>
         <setting type="lsep" label="[COLOR dodgerblue][B]Scraper Test[/B][/COLOR]"/>
