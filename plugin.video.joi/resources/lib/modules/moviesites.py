@@ -536,8 +536,11 @@ def classicadultcinema(menu_mode, content_mode):
     def resolve(page):
         html = get(page, base)
         m = re.search(r'<iframe[^>]+src="([^"]+)"', html, FLAGS)
-        if not m: _diag(html, page); raise Fail('Player not found on the page')
-        embed = urljoin(page, m.group(1))
+        if m: embed = urljoin(page, m.group(1))
+        else:                                    # the page no longer carries an iframe: its og:video meta names the player
+            others = [f for f in playerfinder.scan(html, page)['frames'] if urlparse(f).netloc != urlparse(page).netloc]
+            if not others: _diag(html, page); raise Fail('Player not found on the page')
+            embed = next((f for f in others if '/e/' in f), others[0])
         eh = get(embed, page)
         token = re.search(r"const _t = '([^']+)'", eh)
         if not token: raise Fail('Player layout changed')

@@ -17,6 +17,15 @@ def _try(fn, url):
         fn(url)
     except Exception as e:
         xbmc.log('JOI: could not resolve %s :: %s' % (url, e), xbmc.LOGERROR)
+        # the site-specific lookup failed: look at everything the page can carry a video in
+        try:
+            from resources.lib.modules import player
+            u = player._generic_url(url)
+        except Exception:
+            u = None
+        if u:
+            xbmc.Player().play(u)
+            return
         dialog.notification('JOI', 'Could not reach the site for this video', xbmcgui.NOTIFICATION_ERROR, 4000)
 
 

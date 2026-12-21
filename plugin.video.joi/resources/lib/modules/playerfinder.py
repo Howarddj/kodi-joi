@@ -134,3 +134,49 @@ def describe(html, limit=700):
     bits = re.findall(r'<(?:iframe|video|source|embed|object)\b[^>]*>', html or '', FLAGS)[:6]
     bits += ['script:' + s for s in re.findall(r'<script[^>]+src="([^"]+)"', html or '', FLAGS)[:8]]
     return (' || '.join(b[:200] for b in bits) or 'no player-like tags (%d bytes)' % len(html or ''))[:limit]
+
+
+UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+
+
+def playable_url(url, html=None, log=None):
+    """
+    Site-independent last resort for any video page: the first thing found on it (or in its embeds) that
+    answers, as a url Kodi can play (media links carry the User-Agent/Referer header suffix), else None.
+    `log(message, error=False)` is optional.
+    """
+    from six.moves.urllib.parse import urlencode
+    import requests
+    say = log or (lambda m, error=False: None)
+    try:
+        import resolveurl
+        valid = lambda u: bool(resolveurl.HostedMediaFile(u).valid_url())
+    except Exception:
+        resolveurl = None
+        valid = lambda u: False
+
+    def fetch(u, ref):
+        return requests.get(u, headers={'User-Agent': UA, 'Referer': ref}, timeout=20).text
+    try:
+        html = html if html is not None else fetch(url, url)
+        tried = 0
+        for kind, value, ref in find(url, html, fetch, valid):
+            tried += 1
+            try:
+                if kind == 'direct':
+                    r = requests.get(value, headers={'User-Agent': UA, 'Referer': ref, 'Range': 'bytes=0-1'}, stream=True, timeout=10)
+                    ok = r.status_code in (200, 206); r.close()
+                    if ok:
+                        say('Generic player finder found %s' % value[:140])
+                        return value + '|' + urlencode({'User-Agent': UA, 'Referer': ref})
+                elif resolveurl is not None:
+                    u = resolveurl.HostedMediaFile(value).resolve()
+                    if u:
+                        say('Generic player finder resolved %s' % value[:140])
+                        return u
+            except Exception as e:
+                say('Generic player finder: %s failed :: %s' % (value[:140], e))
+        say('Generic player finder found nothing usable on %s (%d candidates). Page held: %s' % (url, tried, describe(html)), True)
+    except Exception as e:
+        say('Generic player finder could not run on %s :: %s' % (url, e), True)
+    return None

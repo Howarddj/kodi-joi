@@ -86,6 +86,11 @@ def play(engine, base_name, url, name=None, iconimage=None):
         log_utils.log('Could not get links from %s :: %s' % (base_name, e), log_utils.LOGERROR)
         links = []
     if not links:
+        # the engine found nothing: look at everything the page can carry a video in
+        from resources.lib.modules import playerfinder
+        u = playerfinder.playable_url(url, log=lambda m, error=False: log_utils.log(m, log_utils.LOGERROR if error else log_utils.LOGINFO))
+        if u:
+            return player.play(u, name or base_name, iconimage, ref=url, site=base_name)
         kodi.notify(msg='Sorry, no links found')
         return
     if len(links) == 1:

@@ -1,5 +1,12 @@
 [COLOR pink]Welcome To JOI[/COLOR]
 
+[COLOR aqua]JOI : 1.0.9 (Kodi 22 / 23 patched build)[/COLOR]
+
+[COLOR yellow]FIXED: MORE "PLAYER NOT FOUND" / NO LINKS[/COLOR]
+[COLOR white]ClassicAdultCinema: the page no longer carries an iframe, so JOI now follows its og:video player[/COLOR]
+[COLOR white]The generic player finder is now also the fallback for the engine sites ("Sorry, no links found"), the sites that play straight from the blocklist (xvideos, xnxx, zzcartoon and others), and any resolver that errors[/COLOR]
+[COLOR white]xvideos / xnxx / zzcartoon log what the page contained when no stream is found, so the next log shows what changed[/COLOR]
+
 [COLOR aqua]JOI : 1.0.8 (Kodi 22 / 23 patched build)[/COLOR]
 
 [COLOR yellow]FIXED: "PLAYER NOT FOUND"[/COLOR]

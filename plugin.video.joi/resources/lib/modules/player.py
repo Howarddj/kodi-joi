@@ -27,32 +27,8 @@ dialog = xbmcgui.Dialog()
 
 def _generic_url(url):
     """Site-independent last resort: find an iframe/embed/media link on the page (see playerfinder). Returns a playable url or None."""
-    try:
-        import requests, resolveurl
-        from six.moves.urllib.parse import urlencode
-        from resources.lib.modules import playerfinder
-        ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-        def fetch(u, ref):
-            return requests.get(u, headers={'User-Agent': ua, 'Referer': ref}, timeout=20).text
-        valid = lambda u: bool(resolveurl.HostedMediaFile(u).valid_url())
-        for kind, value, ref in playerfinder.find(url, fetch(url, url), fetch, valid):
-            try:
-                if kind == 'direct':
-                    r = requests.get(value, headers={'User-Agent': ua, 'Referer': ref, 'Range': 'bytes=0-1'}, stream=True, timeout=10)
-                    ok = r.status_code in (200, 206); r.close()
-                    if ok:
-                        log_utils.log('Generic player finder found %s' % value[:140], log_utils.LOGNOTICE)
-                        return value + '|' + urlencode({'User-Agent': ua, 'Referer': ref})
-                else:
-                    u = resolveurl.HostedMediaFile(value).resolve()
-                    if u:
-                        log_utils.log('Generic player finder resolved %s' % value[:140], log_utils.LOGNOTICE)
-                        return u
-            except Exception as e:
-                log_utils.log('Generic player finder: %s failed :: %s' % (value[:140], e), log_utils.LOGDEBUG)
-    except Exception as e:
-        log_utils.log('Generic player finder could not run on %s :: %s' % (url, e), log_utils.LOGERROR)
-    return None
+    from resources.lib.modules import playerfinder
+    return playerfinder.playable_url(url, log=lambda m, error=False: log_utils.log(m, log_utils.LOGERROR if error else log_utils.LOGNOTICE))
 
 @utils.url_dispatcher.register('801', ['url'], ['name', 'iconimage', 'pattern']) 
 def resolve_url(url, name=None, iconimage=None, pattern=None):

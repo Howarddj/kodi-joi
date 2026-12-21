@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from kodi_six import xbmc, xbmcaddon, xbmcplugin, xbmcgui, xbmcvfs
-from six.moves.urllib.parse import parse_qs, quote_plus, urlparse, parse_qsl, urljoin
+from six.moves.urllib.parse import parse_qs, quote_plus, urlparse, parse_qsl, urljoin, urlencode
 from six import PY2
 import re,json,base64,os
 
@@ -1181,9 +1181,14 @@ class streamer:
             src = soup.find('source', src=True)
             found = [src['src']] if src else []
         if not found:
+            log_utils.log('zzcartoon: no video_url/source found for %s' % url, log_utils.LOGERROR)
+            from resources.lib.modules import playerfinder
+            u = playerfinder.playable_url(url, html=link, log=lambda m, error=False: log_utils.log(m, log_utils.LOGERROR if error else log_utils.LOGNOTICE))
+            if u:
+                xbmc.Player().play(u)
+                return
             kodi.idle()
             kodi.notify(msg='No playable stream found on ZZCartoon (the site may have changed)', duration=6000)
-            log_utils.log('zzcartoon: no video_url/source found for %s' % url, log_utils.LOGERROR)
             return
         xbmc.Player().play(found[0])
     def daftporn(self, url):
@@ -1271,7 +1276,13 @@ class streamer:
                 m = re.search(pat, link)
                 if m: source = m.group(1); break
             if not source:
-                log_utils.log('No stream found on %s (page %d bytes, title: %s)' % (url, len(link), (re.findall(r'<title>(.*?)</title>', link, re.S) or ['none'])[0][:80]), log_utils.LOGERROR)
+                from resources.lib.modules import playerfinder
+                found = playerfinder.scan(link, url)['media']
+                if found: source = found[0] + '|' + urlencode({'User-Agent': Headers['User-Agent'], 'Referer': url})
+            if not source:
+                hints = ' | '.join(sorted(set(re.findall(r'html5player\.\w+', link)))[:12]) or 'no html5player calls'
+                hits = ' | '.join(m[:140] for m in re.findall(r'.{60}(?:m3u8|\.mp4).{60}', link, re.S)[:3])
+                log_utils.log('No stream found on %s (page %d bytes, title: %s) :: %s :: %s' % (url, len(link), (re.findall(r'<title>(.*?)</title>', link, re.S) or ['none'])[0][:80], hints, hits.replace('\n', ' ')), log_utils.LOGERROR)
                 raise ValueError('no stream')
             xbmc.Player().play(source)
         except Exception as e:
