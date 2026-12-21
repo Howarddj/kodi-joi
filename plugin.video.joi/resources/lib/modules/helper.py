@@ -40,12 +40,12 @@ class scraper:
                     if parse: 
                         link,tag = parse.split('|SPLIT|')
                         if tag == 'url': 
-                            url = urlparse.urljoin(link,url)
+                            url = urljoin(link,url)
                         elif tag == 'icon': 
-                            iconimage = urlparse.urljoin(link,iconimage)
+                            iconimage = urljoin(link,iconimage)
                         else:
-                            url = urlparse.urljoin(link,url)
-                            iconimage = urlparse.urljoin(link,iconimage)
+                            url = urljoin(link,url)
+                            iconimage = urljoin(link,iconimage)
                     if site: url += '|SPLIT|' + site        
                     if type == 'dir': dirlst.append({'name': kodi.giveColor(name,'white'), 'url': url, 'mode': mode, 'icon': iconimage, 'fanart': fanarts, 'description': name, 'folder': True})
                     else: dirlst.append({'name': kodi.giveColor(name,'white'), 'url': url, 'mode': mode, 'icon': iconimage, 'fanart': fanarts, 'description': name, 'folder': False})

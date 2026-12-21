@@ -24,6 +24,36 @@ import resolveurl
 xxx_plugins_path = 'special://home/addons/script.module.resolveurl.xxx/resources/plugins/'
 if xbmcvfs.exists(xxx_plugins_path): resolveurl.add_plugin_dirs(translatePath(xxx_plugins_path))
 dialog = xbmcgui.Dialog()
+
+def _generic_url(url):
+    """Site-independent last resort: find an iframe/embed/media link on the page (see playerfinder). Returns a playable url or None."""
+    try:
+        import requests, resolveurl
+        from six.moves.urllib.parse import urlencode
+        from resources.lib.modules import playerfinder
+        ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+        def fetch(u, ref):
+            return requests.get(u, headers={'User-Agent': ua, 'Referer': ref}, timeout=20).text
+        valid = lambda u: bool(resolveurl.HostedMediaFile(u).valid_url())
+        for kind, value, ref in playerfinder.find(url, fetch(url, url), fetch, valid):
+            try:
+                if kind == 'direct':
+                    r = requests.get(value, headers={'User-Agent': ua, 'Referer': ref, 'Range': 'bytes=0-1'}, stream=True, timeout=10)
+                    ok = r.status_code in (200, 206); r.close()
+                    if ok:
+                        log_utils.log('Generic player finder found %s' % value[:140], log_utils.LOGNOTICE)
+                        return value + '|' + urlencode({'User-Agent': ua, 'Referer': ref})
+                else:
+                    u = resolveurl.HostedMediaFile(value).resolve()
+                    if u:
+                        log_utils.log('Generic player finder resolved %s' % value[:140], log_utils.LOGNOTICE)
+                        return u
+            except Exception as e:
+                log_utils.log('Generic player finder: %s failed :: %s' % (value[:140], e), log_utils.LOGDEBUG)
+    except Exception as e:
+        log_utils.log('Generic player finder could not run on %s :: %s' % (url, e), log_utils.LOGERROR)
+    return None
+
 @utils.url_dispatcher.register('801', ['url'], ['name', 'iconimage', 'pattern']) 
 def resolve_url(url, name=None, iconimage=None, pattern=None):
     dialog	= xbmcgui.Dialog()
@@ -80,14 +110,18 @@ def resolve_url(url, name=None, iconimage=None, pattern=None):
             u = adultresolver.resolve(url)
         except Exception as e:
             log_utils.log('Error getting valid link from JOI backup resolver. :: %s :: %s' % (url, str(e)), log_utils.LOGERROR)
-            kodi.idle()
-            kodi.notify(msg='Something went wrong!  | %s' % str(e), duration=8000, sound=True)
-            quit()
+            u = _generic_url(url)          # last try: look at everything the page can carry a video in
+            if not u:
+                kodi.idle()
+                kodi.notify(msg='Something went wrong!  | %s' % str(e), duration=8000, sound=True)
+                quit()
         log_utils.log('%s returned by JOI backup resolver.' % (u), log_utils.LOGNOTICE)
     if u == 'offline':
         kodi.idle()
         kodi.notify(msg='This performer is offline.', duration = 5000, sound = True)
         quit()
+    if not u:
+        u = _generic_url(url)
     if u:
         kodi.idle()
         play(u,name,iconimage,url,site)

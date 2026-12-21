@@ -214,9 +214,9 @@ class streamer:
                 s = []
                 for pattern in patterns: 
                     l = re.findall(pattern, r)
-                    s += [i for i in l if (urlparse.urlparse(i).path).strip('/').split('/')[-1].split('.')[-1] in ['mp4', 'flv', 'm3u8']]
+                    s += [i for i in l if (urlparse(i).path).strip('/').split('/')[-1].split('.')[-1] in ['mp4', 'flv', 'm3u8']]
 
-                if s: s = [i for i in s if (urlparse.urlparse(i).path).strip('/').split('/')[-1].split('.')[-1] in ['mp4', 'flv', 'm3u8']]
+                if s: s = [i for i in s if (urlparse(i).path).strip('/').split('/')[-1].split('.')[-1] in ['mp4', 'flv', 'm3u8']]
                 else: s = client.parseDOM(r, 'source', ret='src', attrs = {'type': 'video.+?'})
                 
                 if not s: 
@@ -224,7 +224,7 @@ class streamer:
                     return
                     
                 s = ['http:' + i if i.startswith('//') else i for i in s]
-                s = [urlparse.urljoin(url, i) if not i.startswith('http') else i for i in s]
+                s = [urljoin(url, i) if not i.startswith('http') else i for i in s]
                 s = [x for y,x in enumerate(s) if x not in s[:y]]
 
             self.u = []
@@ -544,7 +544,7 @@ class streamer:
             r = client.request(url)
             r = client.parseDOM(r, 'iframe', ret='src')
             r = [i for i in r if 'embed' in i][0]
-            r = urlparse.urljoin(url, r)
+            r = urljoin(url, r)
             return self.generic(r)
         except:
             return

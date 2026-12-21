@@ -11,6 +11,10 @@ A Kodi repository with JOI and every non-official add-on it depends on, patched 
 3. **Add-ons → Install from repository → JOI Repository → Video add-ons → JOI**.
    Kodi installs all dependencies automatically.
 
+## When a player cannot be found
+
+If a site's own lookup fails ("Player not found on the page"), JOI looks at everything the page can carry a video in before giving up: lazy-loaded iframes, embed metadata, video/source tags, direct .m3u8/.mp4 links, atob() blobs, packed scripts and nested embeds, and plays the first that answers. The movie sites use it automatically; every other site uses it as the last step after the resolver and backup resolver fail. It cannot find a player that a page only creates with JavaScript after it loads; in that case the log shows what the page did contain.
+
 ## Age checks and sign-in
 
 Many sites now ask UK visitors for an age check. JOI cannot do the check for you and does not fake it: you pass it on the site, as yourself, and JOI reuses the cookie the site gives you.
@@ -117,7 +121,7 @@ JOI writes lines starting `JOI proxy` to `kodi.log` (proxy address without any p
 
 | Add-on | Version | Source | Changes |
 |---|---|---|---|
-| `plugin.video.joi` | 1.0.7 | Stream Army 5.00.028 | Patched and renamed (see below) |
+| `plugin.video.joi` | 1.0.8 | Stream Army 5.00.028 | Patched and renamed (see below) |
 | `script.module.echo` | 99.00.006 | Stream Army 5.00.000 | Patched |
 | `script.joi.scrapers` | 1.0.3 | Stream Army Scrapers 5.00.020 | Patched; 11 sites added from Cum With Me |
 | `script.module.nemzzy` | 99.00.001 | Stream Army 12.00.000 | Patched |

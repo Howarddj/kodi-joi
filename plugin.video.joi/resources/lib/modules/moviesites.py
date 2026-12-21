@@ -25,6 +25,7 @@ from resources.lib.modules import utils
 from resources.lib.modules import helper
 from resources.lib.modules import history
 from resources.lib.modules import lover
+from resources.lib.modules import playerfinder
 
 try:
     from html import unescape
@@ -157,7 +158,7 @@ def _diag(html, page):
         bits = re.findall(r'<(?:iframe|video|source|embed)\b[^>]*>', html or '', re.I)
         bits += re.findall(r'<[^>]+(?:player|data-servers|data-src|data-video)[^>]*>', html or '', re.I)[:12]
         bits += ['SCRIPT ' + u for u in re.findall(r'<script[^>]+src="([^"]+)"', html or '', re.I)[:12]]
-        log_utils.log('No player on %s (page %d bytes) :: %s' % (page, len(html or ''), ' || '.join(b[:260] for b in bits[:25]) or 'no player-like tags at all'), log_utils.LOGERROR)
+        log_utils.log('No player on %s (page %d bytes) :: %s' % (page, len(html or ''), ' || '.join(b[:260] for b in bits[:25]) or 'no player-like tags at all'), log_utils.LOGDEBUG)
     except Exception: pass
 
 # --------------------------------------------------------------------------- playing (mode 820)
@@ -173,8 +174,15 @@ def play_mode(url, name=None, iconimage=None):
     kodi.busy()
     try:
         if S is None: raise Fail('Unknown site')
-        res = S.resolve(page)
-        _play_result(S, res, page, name, iconimage)
+        try:
+            res = S.resolve(page)
+            _play_result(S, res, page, name, iconimage)
+        except SystemExit:
+            raise
+        except Exception as first:
+            # the site's own lookup failed (layout change?): look at everything the page can carry a video in
+            log_utils.log('%s lookup failed on %s (%s: %s); trying the generic player finder' % (S.name, page, type(first).__name__, first), log_utils.LOGINFO)
+            if not _generic(S, page, name, iconimage): raise first
     except SystemExit:
         raise
     except Exception as e:
@@ -182,6 +190,41 @@ def play_mode(url, name=None, iconimage=None):
         log_utils.log('Could not find a stream on %s :: %s :: %s' % (page, type(e).__name__, str(e)), log_utils.LOGERROR)
         kodi.notify(msg=str(e) if isinstance(e, Fail) else 'Could not find a playable link', duration=6000, sound=True)
         quit()
+
+
+def _alive(url, referer):
+    """Does this media link answer? (a ranged request, so nothing is downloaded)"""
+    try:
+        r = requests.get(url, headers={'User-Agent': UA, 'Referer': referer, 'Range': 'bytes=0-1'}, stream=True, timeout=10)
+        ok = r.status_code in (200, 206)
+        r.close()
+        return ok
+    except Exception:
+        return False
+
+
+def _generic(S, page, name, icon):
+    """Last resort for any of these sites; True once something started playing."""
+    html = get(page, S.base)
+    resolvable = lambda u: bool(resolveurl.HostedMediaFile(u).valid_url())
+    tried = 0
+    for kind, value, ref in playerfinder.find(page, html, lambda u, r: fetch(u, r), resolvable):
+        tried += 1
+        if kind == 'direct':
+            if not AUTO and not _alive(value, ref): continue
+            res = {'direct': value + hdr(ref)}
+        else:
+            res = {'hosters': [(urlparse(value).netloc, value)]}
+        try:
+            _play_result(S, res, page, name, icon)
+            log_utils.log('Generic player finder played %s from %s' % (kind, value[:120]), log_utils.LOGINFO)
+            return True
+        except SystemExit:
+            raise
+        except Exception as e:
+            log_utils.log('Generic player finder: %s %s failed :: %s' % (kind, value[:120], e), log_utils.LOGDEBUG)
+    log_utils.log('Generic player finder found nothing usable on %s (%d candidates). Page held: %s' % (page, tried, playerfinder.describe(html)), log_utils.LOGERROR)
+    return False
 
 
 def _record(page, name, icon, site):
