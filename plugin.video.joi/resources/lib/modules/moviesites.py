@@ -544,31 +544,36 @@ def classicadultcinema(menu_mode, content_mode):
         sess = requests.Session()
         r = sess.get(embed, headers={'User-Agent': UA, 'Referer': page}, timeout=20)
         eh, embed = r.text, r.url            # the player host redirects (player.* -> the main site); work from where it ended up
-        tok = re.compile(r"""(?:\b_t|\btoken|\bplayerToken|data-token)["']?\s*[:=]\s*["']([A-Za-z0-9_\-\.=]{8,})["']""")
-        token = tok.search(eh)
+        tok = re.compile(r"""(?:\b_t|\btoken|\bplayerToken|data-token)["']?\s*[:=]\s*["']([A-Za-z0-9_\-=]{12,})["']""")
         api = '/api/player/meta'
         scripts = [urljoin(embed, u) for u in re.findall(r'<script[^>]+src=["\']([^"\']+)', eh, FLAGS)]
-        if not token:                          # the token may be set by the player's own script instead of the page
-            for su in scripts[:8]:
-                try: js = fetch(su, embed, session=sess)
-                except Exception: continue
-                m = tok.search(js)
-                if m: token = m
-                f = re.search(r'["\'](/api/[A-Za-z0-9_/\-]*meta[A-Za-z0-9_/\-]*)["\']', js)
-                if f: api = f.group(1)
-                if token: break
-        if not token:
-            _diag(eh, embed)
-            log_utils.log('ClassicAdultCinema player page %s (%d bytes) gave no token. Scripts: %s' % (embed, len(eh), ' | '.join(scripts) or 'none'), log_utils.LOGERROR)
-            raise Fail('Player layout changed')
-        tk = token.group(1)
+        cands = []
+        def add(vals):
+            for v in vals:
+                if v not in cands and not re.match(r'^[a-z]+(\.[a-z]+)+$', v): cands.append(v)
+        add(re.findall(r"const _t = '([^']+)'", eh))
+        add(tok.findall(eh))
+        for su in scripts[:8]:                 # the token may be set by the player's own script instead of the page
+            try: js = fetch(su, embed, session=sess)
+            except Exception: continue
+            add(tok.findall(js))
+            f = re.search(r'["\'](/api/[A-Za-z0-9_/\-]*meta[A-Za-z0-9_/\-]*)["\']', js)
+            if f: api = f.group(1)
+        add([embed.rstrip('/').split('/')[-1].split('?')[0]])     # the video id in the player address
         resp = None
-        for host in (embed, 'https://player.classicadultcinema.com/', base):
-            try:
-                resp = json.loads(fetch(urljoin(host, api + '?token=' + tk), embed, session=sess)); break
-            except Exception as ex:
-                log_utils.log('ClassicAdultCinema meta lookup failed at %s :: %s' % (host, ex), log_utils.LOGERROR)
-        if not resp: raise Fail('Player data not available')
+        for tk in cands[:6]:
+            for host in (embed, 'https://player.classicadultcinema.com/'):
+                try:
+                    resp = json.loads(fetch(urljoin(host, api + '?token=' + tk), embed, session=sess)); break
+                except Exception as ex:
+                    log_utils.log('ClassicAdultCinema meta lookup failed at %s (token %s...) :: %s' % (host, tk[:6], ex), log_utils.LOGINFO)
+            if resp and 'meta' in resp: break
+            resp = None
+        if not resp:
+            inl = [x.strip()[:500] for x in re.findall(r'<script(?![^>]+src)[^>]*>(.*?)</script>', eh, FLAGS) if x.strip()]
+            log_utils.log('ClassicAdultCinema player page %s (%d bytes) gave no usable token. Tried %d candidates. Scripts: %s. Inline: %s. Body: %s' % (
+                embed, len(eh), len(cands), ' | '.join(scripts) or 'none', ' || '.join(inl[:4]) or 'none', re.sub(r'\s+', ' ', eh)[:700]), log_utils.LOGERROR)
+            raise Fail('Player data not available')
         enc = base64.b64decode(resp['meta'])
         key = hashlib.sha256(resp['_dk'].encode('utf-8')).digest()
         dec = aes_cbc_decrypt(key, enc[:16], enc[16:])
