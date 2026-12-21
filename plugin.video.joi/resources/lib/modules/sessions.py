@@ -94,7 +94,11 @@ def save_session(host, cookie, ua=''):
     ua = re.sub(r'[^\x20-\x7e]', '', ua or '')[:300]
     with _lock:
         data = _load()
-        data['sessions'][host_of(host)] = {'cookie': cookie, 'ua': ua, 'saved': int(time.time()), 'expired': False}
+        h = host_of(host)
+        entry = {'cookie': cookie, 'ua': ua, 'saved': int(time.time()), 'expired': False}
+        if 'direct' in data['sessions'].get(h, {}):
+            entry['direct'] = data['sessions'][h]['direct']     # keep the user's proxy choice for this site
+        data['sessions'][h] = entry
         data['gated'].pop(host_of(host), None)
         _save(data)
     return True
@@ -103,6 +107,28 @@ def save_session(host, cookie, ua=''):
 def remove_session(host):
     with _lock:
         data = _load(); data['sessions'].pop(host, None); _save(data)
+
+
+def is_direct(host):
+    """True when requests to this saved site skip the proxy (default: yes -- the cookie was most
+    likely issued to your normal connection, and sites often tie it to that address)."""
+    s = _load()['sessions']
+    key = _match(s, host_of(host))
+    return bool(key) and s[key].get('direct', True) is not False
+
+
+def set_direct(host, direct):
+    with _lock:
+        data = _load()
+        key = _match(data['sessions'], host_of(host))
+        if key:
+            data['sessions'][key]['direct'] = bool(direct)
+            _save(data)
+
+
+def direct_hosts():
+    """Saved sites that skip the proxy.  Used by vpnproxy as an extra bypass list."""
+    return [k for k, v in _load()['sessions'].items() if v.get('direct', True) is not False]
 
 
 def clear_gates():
@@ -189,6 +215,13 @@ def install():
         requests.sessions.Session.request = request
     except Exception as e:
         log_utils.log('sessions: could not install request hook :: %s' % e, log_utils.LOGERROR)
+
+    # saved sign-ins keep using the normal connection when the JOI proxy is on (per-site toggle in Manage saved sign-ins)
+    try:
+        import vpnproxy
+        vpnproxy.add_bypass_provider(direct_hosts)
+    except Exception as e:
+        log_utils.log('sessions: proxy bypass not registered :: %s' % e, log_utils.LOGDEBUG)
 
     # "No Content Found" / "Scraping Error" right after a gate page: say what is wrong
     try:

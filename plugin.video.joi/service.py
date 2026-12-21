@@ -7,6 +7,8 @@ try:
     from resources.lib.modules import sessions
     sessions.install()
 except Exception: pass
+import vpnproxy
+vpnproxy.install()  # Settings > Proxy / VPN
 import sqlite3
 translatePath = xbmc.translatePath if PY2 else xbmcvfs.translatePath
 

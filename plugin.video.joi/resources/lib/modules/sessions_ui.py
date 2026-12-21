@@ -24,8 +24,23 @@ from six.moves.urllib.parse import parse_qs, urlparse
 from six.moves import BaseHTTPServer
 import kodi
 import log_utils
+try:
+    import vpnproxy
+except Exception:
+    vpnproxy = None
 from resources.lib.modules import utils
 from resources.lib.modules import sessions
+
+def _proxy_on():
+    try: return bool(vpnproxy and vpnproxy.is_enabled())
+    except Exception: return False
+
+
+def _note(site):
+    """Short hint for the 'saved' notification when the JOI proxy is on."""
+    if not _proxy_on(): return ''
+    return ' (normal connection, not the proxy)' if sessions.is_direct(site) else ' (through the proxy)'
+
 
 translatePath = xbmcvfs.translatePath if hasattr(xbmcvfs, 'translatePath') else xbmc.translatePath
 TIMEOUT = 600          # seconds the phone page stays up
@@ -218,7 +233,7 @@ def phone_signin():
                 if p: os.remove(p)
             except Exception: pass
     if result.get('site'):
-        kodi.notify(msg='Signed in to %s' % result['site'], duration=4000)
+        kodi.notify(msg='Signed in to %s%s' % (result['site'], _note(result['site'])), duration=5000)
 
 
 # --------------------------------------------------------------------------- paste a cookie
@@ -245,7 +260,7 @@ def paste_cookie():
     if not cookie: return
     ua = d.input('Browser User-Agent (blank = leave as is)', type=xbmcgui.INPUT_ALPHANUM)
     if sessions.save_session(site, cookie, ua):
-        kodi.notify(msg='Saved sign-in for %s' % site, duration=4000)
+        kodi.notify(msg='Saved sign-in for %s%s' % (site, _note(site)), duration=5000)
     else:
         d.ok('Nothing saved', 'That did not look like a cookie (name=value; name=value).')
 
@@ -257,12 +272,24 @@ def manage():
     while True:
         saved = sessions.all_sessions()
         keys = sorted(saved)
-        labels = ['%s  -  saved %s%s' % (k, time.strftime('%d %b %Y', time.localtime(saved[k].get('saved', 0))),
-                                          '  [COLOR orange](expired)[/COLOR]' if saved[k].get('expired') else '') for k in keys]
+        proxy_on = _proxy_on()
+        labels = ['%s  -  saved %s%s%s' % (k, time.strftime('%d %b %Y', time.localtime(saved[k].get('saved', 0))),
+                                            '  [COLOR orange](expired)[/COLOR]' if saved[k].get('expired') else '',
+                                            ('  [COLOR grey](%s)[/COLOR]' % ('normal connection' if sessions.is_direct(k) else 'via proxy')) if proxy_on else '')
+                  for k in keys]
         labels.append('[COLOR grey]Forget which sites were seen asking for an age check[/COLOR]')
         idx = d.select('Saved sign-ins' if keys else 'No saved sign-ins', labels)
         if idx < 0: return
         if idx == len(keys):
             sessions.clear_gates(); kodi.notify(msg='Cleared', duration=2000); continue
-        if d.yesno('Remove sign-in', 'Remove the saved sign-in for %s?' % keys[idx]):
-            sessions.remove_session(keys[idx])
+        site = keys[idx]
+        direct = sessions.is_direct(site)
+        options = ['Use the proxy for this site (now: normal connection)' if direct else
+                   'Use my normal connection for this site (now: through the proxy)',
+                   'Remove this sign-in']
+        choice = d.select(site, options)
+        if choice == 0:
+            sessions.set_direct(site, not direct)
+            kodi.notify(msg='%s now uses %s' % (site, 'the proxy' if direct else 'your normal connection'), duration=3000)
+        elif choice == 1 and d.yesno('Remove sign-in', 'Remove the saved sign-in for %s?' % site):
+            sessions.remove_session(site)

@@ -19,6 +19,7 @@ else:
     from resources.lib.modules import utils
     from resources.lib.modules import player
 import client
+import vpnproxy
 import sqlite3
 import urllib
 buildDirectory = utils.buildDir
@@ -252,7 +253,8 @@ def download(url, name, icon, dest, dp = None):
     dp.update(0)
     start_time=time.time()
     log_utils.log('Attempting to download :: %s' % url, log_utils.LOGNOTICE)
-    urlretrieve(url, dest, lambda nb, bs, fs: _pbhook(dest,nb, bs, fs, dp, start_time))
+    with vpnproxy.for_downloads():  # the video file itself only uses the proxy if 'Also send downloads' is on
+        urlretrieve(url, dest, lambda nb, bs, fs: _pbhook(dest,nb, bs, fs, dp, start_time))
     addDownload(name, url, icon)
     kodi.notify(msg='Download Complete', sound=True)
     log_utils.log('Download complete.', log_utils.LOGNOTICE)

@@ -1,5 +1,14 @@
 [COLOR pink]Welcome To JOI[/COLOR]
 
+[COLOR aqua]JOI : 1.0.7 (Kodi 22 / 23 patched build)[/COLOR]
+
+[COLOR yellow]NEW: PROXY / VPN FOR WEBSITE REQUESTS[/COLOR]
+[COLOR white]Settings > Proxy / VPN: send JOI's menus, searches and link look-ups through a proxy such as your VPN's HTTP proxy[/COLOR]
+[COLOR white]Video playback and downloads stay on your normal connection unless you switch downloads on, so a VPN does not slow streaming down[/COLOR]
+[COLOR white]Test proxy shows your direct address next to the one website requests use[/COLOR]
+[COLOR white]Sites with a saved sign-in use your normal connection by default (their cookie is often tied to your address); change it per site in Settings > Sign-in > Manage saved sign-ins[/COLOR]
+
+
 [COLOR aqua]JOI : 1.0.6 (Kodi 22 / 23 patched build)[/COLOR]
 
 [COLOR yellow]NEW: SIGN-IN FOR AGE-CHECKED SITES[/COLOR]

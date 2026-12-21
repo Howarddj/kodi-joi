@@ -23,12 +23,102 @@ Many sites now ask UK visitors for an age check. JOI cannot do the check for you
 
 Limits: some sign-in cookies are hidden from bookmarks (HttpOnly), so use the paste box with the Cookie header from your browser's developer tools; cookies expire, and JOI then says "sign-in has expired"; a cookie does not help against Cloudflare blocks tied to your network, closed sites, or Aylo's verified-account rule unless the account itself is verified. The QR code needs the optional `script.module.qrcode`; without it the screen shows the address to type.
 
+Using a VPN or proxy as well? See [Using JOI with a VPN or proxy](#using-joi-with-a-vpn-or-proxy): signed-in sites use your normal connection by default, and you can change that per site.
+
+## Using JOI with a VPN or proxy
+
+Putting the whole of Kodi behind a VPN slows video down. JOI can instead send only its **website requests** through a proxy, so the VPN is used where it matters (what the sites see) and **video playback stays on your normal connection at full speed**.
+
+| Goes through the proxy | Always goes direct |
+|---|---|
+| Menus, searches, page scraping, link look-ups, ResolveURL, the Chaturbate monitor | Video playback (Kodi's own player) |
+| | Downloads (unless you switch that on) |
+| | Your local network (loopback, `192.168.x.x`, `10.x.x.x`, `*.local`) |
+| | Domains in *Never proxy these sites* (default: GitHub) |
+| | Sites with a saved sign-in (unless you change it, see below) |
+
+Needs JOI 1.0.7 and `script.module.echo` 99.00.006 or later (the repository installs both).
+
+### 1. Get an HTTP proxy that exits through your VPN
+
+JOI talks to an **HTTP proxy** (`http://host:port`, optionally `http://user:pass@host:port`). SOCKS proxies and a plain VPN app on its own are not enough; you need something that offers an HTTP proxy. The easiest is [gluetun](https://github.com/qdm12/gluetun), a container that connects to your VPN and runs an HTTP proxy. Example with PIA (see the gluetun wiki for the exact variables for your provider):
+
+```bash
+docker run -d --name gluetun --cap-add=NET_ADMIN --device /dev/net/tun \
+  -e VPN_SERVICE_PROVIDER="private internet access" \
+  -e OPENVPN_USER=<user> -e OPENVPN_PASSWORD=<password> \
+  -e SERVER_REGIONS=Netherlands -e HTTPPROXY=on \
+  -p 127.0.0.1:8888:8888 qmcgaw/gluetun
+
+curl -x http://127.0.0.1:8888 https://api.ipify.org     # should print the VPN's address, not yours
+```
+
+* Keep the port bound to `127.0.0.1` (as above) when Kodi runs on the same machine. If Kodi is on another device, bind it to your LAN address only and never expose it to the internet.
+* Pick a server near you (for the UK: Netherlands, Belgium, France, Ireland). Menus feel faster with a close, lightly loaded server.
+* Any other HTTP proxy that leaves through your VPN works too.
+
+### 2. Turn it on in JOI
+
+**Settings → Proxy / VPN**
+
+| Setting | What it does | Default |
+|---|---|---|
+| Use proxy for website requests | Master switch. Off = JOI behaves as before. | Off |
+| Proxy address | `http://host:port` or `http://user:pass@host:port`. Only `http://` and `https://` are accepted. | `http://127.0.0.1:8888` |
+| Never proxy these sites | Comma-separated domains (they and their sub-domains always go direct). | `github.com,githubusercontent.com` |
+| Also send downloads through the proxy | Downloads use your normal connection unless this is on. | Off |
+| Test proxy | Shows your direct address and the address website requests use. | |
+
+Changes apply the next time you open a JOI menu.
+
+### 3. Check that it works
+
+Press **Test proxy**. It shows two addresses: *Direct (playback)* and *Through proxy (website requests)*. They should be different. If they are the same, the proxy is not leaving through your VPN. If the proxy cannot be reached, you see that instead.
+
+### Signed-in sites and the proxy
+
+Sites that ask for an age check can be handled in two ways, and they work together:
+
+* **Proxy:** many sites only ask for an age check when you connect from the UK. With the proxy on, the site sees the VPN's address and may not ask.
+* **Sign-in (Settings → Sign-in (Age Check)):** you pass the check yourself on the site and give JOI the cookie. This is for sites that ask everyone, or whose check the VPN's address does not avoid.
+
+Many sites tie the cookie to the address it was issued to. So **a site with a saved sign-in uses your normal connection by default**, which matches where you normally pass the check (for example your phone on your home Wi-Fi). The notification when you save a sign-in says which way it will go.
+
+To change it for a site: **Settings → Sign-in → Manage saved sign-ins**, pick the site, then choose *Use the proxy for this site* or *Use my normal connection for this site*. Rules of thumb:
+
+* You passed the check on a device that was on the same VPN and server as the proxy: send the site **through the proxy**.
+* You passed the check from your normal connection: leave it on **normal connection**.
+* "Your sign-in has expired" soon after saving usually means the two did not match. Change the setting for that site and sign in again.
+* Sites you have not signed in to follow the proxy switch as normal.
+
+### Troubleshooting
+
+| What you see | Likely cause | What to do |
+|---|---|---|
+| Notification "Proxy ... is not reachable", nothing loads | The VPN/proxy is not running, or the address or port is wrong | Start it, check the address, run `curl -x <address> https://api.ipify.org`, or switch the proxy off |
+| Test shows the same address twice | The proxy is not leaving through the VPN | Check the VPN connected inside gluetun (`docker logs gluetun`) |
+| Menus are slow | Far away or busy VPN server | Choose a nearer server |
+| A site still shows an age check with the proxy on | It checks everyone, or blocks the VPN's address | Sign in for that site (Settings → Sign-in), or try another server |
+| A site refuses to load only through the proxy | It blocks VPN addresses | Add it to *Never proxy these sites* or try another server |
+| A video resolves but will not play | That host ties links to the address that asked for them | Use a proxy for the whole of Kodi (Settings → System → Internet access) or run Kodi inside the VPN for those |
+| Sign-in "expired" quickly | Cookie tied to an address that does not match | See *Signed-in sites and the proxy* above |
+| Downloads are slow | Downloads are on the proxy | Switch off *Also send downloads through the proxy* |
+
+JOI writes lines starting `JOI proxy` to `kodi.log` (proxy address without any password). Switching the proxy off returns everything to direct connections.
+
+### Privacy notes
+
+* Through the proxy, the sites see the VPN's address, not yours, and the proxy looks up the site names, so your DNS does not see them. Sites that go direct (saved sign-ins, the bypass list, your local network) use your normal connection and DNS.
+* Your VPN provider can see the traffic that goes through it, so choose one you trust.
+* `sessions.json` (saved cookies) is as sensitive as a password. It stays in your Kodi profile and is only sent to its own site.
+* Video playback is not hidden by this feature. It uses your normal connection by design.
+
 ## What's in the repository
 
 | Add-on | Version | Source | Changes |
 |---|---|---|---|
-| `plugin.video.joi` | 1.0.6 | Stream Army 5.00.028 | Patched and renamed (see below) |
-| `script.module.echo` | 99.00.005 | Stream Army 5.00.000 | Patched |
+| `plugin.video.joi` | 1.0.7 | Stream Army 5.00.028 | Patched and renamed (see below) |
+| `script.module.echo` | 99.00.006 | Stream Army 5.00.000 | Patched |
 | `script.joi.scrapers` | 1.0.3 | Stream Army Scrapers 5.00.020 | Patched; 11 sites added from Cum With Me |
 | `script.module.nemzzy` | 99.00.001 | Stream Army 12.00.000 | Patched |
 | `script.joi.artwork` | 1.0.2 | Stream Army Artwork 5.00.001 | Menu, dialog and add-on artwork redrawn as JOI artwork |

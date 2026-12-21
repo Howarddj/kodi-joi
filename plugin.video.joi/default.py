@@ -15,6 +15,8 @@ try:
     sessions.install()   # saved sign-ins, age-gate notices
 except Exception as _e:
     xbmc.log('JOI: sessions unavailable: %s' % _e, xbmc.LOGERROR)
+import vpnproxy
+vpnproxy.install()  # Settings > Proxy / VPN: website requests via a proxy, playback stays direct
 from resources.lib.modules import downloaderrepo as tools
 from resources.lib.modules import extract
 from resources.lib.modules import utils
@@ -48,6 +50,8 @@ def main(argv=None):
         from resources.lib.modules import sessions_ui  # Settings > Sign-in
     if mode == '900':
         from resources.lib.modules import selftest  # scraper self-test (Settings > Developer)
+    if mode == '901':
+        from resources.lib.modules import proxytest  # proxy test (Settings > Proxy / VPN)
     utils.url_dispatcher.dispatch(mode, queries)
     if kodi.get_setting('dev_debug') == 'true':
         utils.url_dispatcher.showmodes()

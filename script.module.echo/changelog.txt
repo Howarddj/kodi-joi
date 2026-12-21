@@ -1,2 +1,5 @@
+[B]Version 99.00.006[/B]
+- New vpnproxy module: optional proxy for JOI website requests (requests and urllib), used by JOI 1.0.7.
+
 [B]Version 1.00[/B]
 - Initial Release.

@@ -36,6 +36,17 @@
         <setting type="action" label="[COLOR white]Manage saved sign-ins[/COLOR]" action="RunPlugin(plugin://plugin.video.joi/?mode=912)" option="close"/>
     </category>
 
+    <category label="[COLOR dodgerblue]Proxy / VPN[/COLOR]">
+        <setting type="lsep" label="[COLOR dodgerblue][B]Website requests via a proxy[/B][/COLOR]"/>
+        <setting type="lsep" label="[COLOR white]Sends JOI's menus, searches and link look-ups through a proxy, e.g. your VPN's HTTP proxy.[/COLOR]"/>
+        <setting type="lsep" label="[COLOR white]Video playback stays on your normal connection, so a VPN does not slow it down.[/COLOR]"/>
+        <setting id="proxy_enabled" type="bool" label="[COLOR white]Use proxy for website requests:[/COLOR]" default="false"/>
+        <setting id="proxy_url" type="text" label="[COLOR white]Proxy address (http://host:port):[/COLOR]" default="http://127.0.0.1:8888"/>
+        <setting id="proxy_bypass" type="text" label="[COLOR white]Never proxy these sites (comma separated):[/COLOR]" default="github.com,githubusercontent.com"/>
+        <setting id="proxy_downloads" type="bool" label="[COLOR white]Also send downloads through the proxy:[/COLOR]" default="false"/>
+        <setting type="action" label="[COLOR white]Test proxy[/COLOR]" action="RunPlugin(plugin://plugin.video.joi/?mode=901)" option="close"/>
+    </category>
+
     <category label="[COLOR grey]Developer[/COLOR]">
         <setting id="dev_debug" type="bool" label="[COLOR white]Developer Debug:[/COLOR]" default="false"/>
         <setting type="lsep" label="[COLOR dodgerblue][B]Scraper Test[/B][/COLOR]"/>
