@@ -544,40 +544,47 @@ def classicadultcinema(menu_mode, content_mode):
         sess = requests.Session()
         r = sess.get(embed, headers={'User-Agent': UA, 'Referer': page}, timeout=20)
         eh, embed = r.text, r.url            # the player host redirects (player.* -> the main site); work from where it ended up
-        tok = re.compile(r"""(?:\b_t|\btoken|\bplayerToken|data-token)["']?\s*[:=]\s*["']([A-Za-z0-9_\-=]{12,})["']""")
-        api = '/api/player/meta'
-        scripts = [urljoin(embed, u) for u in re.findall(r'<script[^>]+src=["\']([^"\']+)', eh, FLAGS)]
-        cands = []
-        def add(vals):
-            for v in vals:
-                if v not in cands and not re.match(r'^[a-z]+(\.[a-z]+)+$', v): cands.append(v)
-        add(re.findall(r"const _t = '([^']+)'", eh))
-        add(tok.findall(eh))
-        for su in scripts[:8]:                 # the token may be set by the player's own script instead of the page
-            try: js = fetch(su, embed, session=sess)
-            except Exception: continue
-            add(tok.findall(js))
-            f = re.search(r'["\'](/api/[A-Za-z0-9_/\-]*meta[A-Za-z0-9_/\-]*)["\']', js)
-            if f: api = f.group(1)
-        add([embed.rstrip('/').split('/')[-1].split('?')[0]])     # the video id in the player address
-        resp = None
-        for tk in cands[:6]:
-            for host in (embed, 'https://player.classicadultcinema.com/'):
-                try:
-                    resp = json.loads(fetch(urljoin(host, api + '?token=' + tk), embed, session=sess)); break
-                except Exception as ex:
-                    log_utils.log('ClassicAdultCinema meta lookup failed at %s (token %s...) :: %s' % (host, tk[:6], ex), log_utils.LOGINFO)
-            if resp and 'meta' in resp: break
-            resp = None
-        if not resp:
-            inl = [x.strip()[:500] for x in re.findall(r'<script(?![^>]+src)[^>]*>(.*?)</script>', eh, FLAGS) if x.strip()]
-            log_utils.log('ClassicAdultCinema player page %s (%d bytes) gave no usable token. Tried %d candidates. Scripts: %s. Inline: %s. Body: %s' % (
-                embed, len(eh), len(cands), ' | '.join(scripts) or 'none', ' || '.join(inl[:4]) or 'none', re.sub(r'\s+', ' ', eh)[:700]), log_utils.LOGERROR)
+        # The player now takes a POST with the page's wsToken (and an HMAC proof when the page sets a client seed)
+        def conf(*names):
+            for n in names:
+                m = re.search(r"""(?:\b%s)["']?\s*[:=]\s*["']([^"']{6,})["']""" % n, eh, re.I)
+                if m: return m.group(1)
+        ws = conf('wsToken', 'ws_token', '_t', 'token')
+        seed = conf('clientSeed', 'client_seed', 'seed', '_seed')
+        if not ws or re.match(r'^[a-z]+(\.[a-z]+)+$', ws):
+            inl = [l.strip()[:160] for l in re.findall(r'<script(?![^>]+src)[^>]*>(.*?)</script>', eh, FLAGS) for l in l.split('\n') if re.search(r'token|seed|\bws\b|turnstile|_bk|_dk', l, re.I)]
+            log_utils.log('ClassicAdultCinema player page %s (%d bytes): no wsToken. Relevant lines: %s' % (embed, len(eh), ' || '.join(inl[:12]) or 'none'), log_utils.LOGERROR)
+            raise Fail('Player layout changed')
+        direct = 0
+        heads = {'Content-Type': 'application/json', 'Origin': urlparse(embed).scheme + '://' + urlparse(embed).netloc}
+        if seed:
+            import hmac, time
+            ts = str(int(time.time() * 1000))
+            heads['X-GDP-TS'] = ts
+            heads['X-GDP-Proof'] = hmac.new(seed.encode(), ('gdp-meta:%s|%s|%d' % (ws, ts, direct)).encode(), hashlib.sha256).hexdigest()
+        r = sess.post(urljoin(embed, '/api/player/meta'), data=json.dumps({'token': ws, 'direct': direct}),
+                      headers=dict({'User-Agent': UA, 'Referer': embed}, **heads), timeout=20)
+        if r.status_code == 403 and 'turnstile' in r.text.lower():
+            log_utils.log('ClassicAdultCinema asks for a Cloudflare Turnstile challenge before giving the stream (%s)' % r.text[:200], log_utils.LOGERROR)
+            raise Fail('ClassicAdultCinema now requires a browser check (Turnstile); JOI cannot pass it')
+        if r.status_code != 200 or 'meta' not in r.text:
+            log_utils.log('ClassicAdultCinema meta POST gave %s :: %s' % (r.status_code, r.text[:300]), log_utils.LOGERROR)
             raise Fail('Player data not available')
+        resp = r.json()
+        if resp.get('_bk') and not resp.get('_dk'):
+            log_utils.log('ClassicAdultCinema uses a blinded key (_bk) which JOI does not implement', log_utils.LOGERROR)
+            raise Fail('Player uses a newer protection JOI cannot read')
         enc = base64.b64decode(resp['meta'])
         key = hashlib.sha256(resp['_dk'].encode('utf-8')).digest()
         dec = aes_cbc_decrypt(key, enc[:16], enc[16:])
         meta = json.loads(dec[:-bytearray(dec)[-1]].decode('utf-8'))
+        su = meta.get('streamUrl')
+        if not su:
+            qf = meta.get('qualityFbwUrls') or {}
+            su = next(iter(qf.values()), None) if qf else None
+        if su:
+            if isinstance(su, list): su = su[0] if su else ''
+            if su: return {'direct': su + hdr(embed)}
         quality = meta.get('defaultQuality')
         stream = meta.get('cfStreamFallbacks', {}).get(quality, [])
         if not stream: stream = meta.get('cfStreamUrls', {}).get(quality) or meta.get('cfStreamUrl')
