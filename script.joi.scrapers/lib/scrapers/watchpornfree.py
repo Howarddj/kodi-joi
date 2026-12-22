@@ -16,7 +16,7 @@ dialog = xbmcgui.Dialog()
 filename     = os.path.basename(__file__).split('.')[0]
 base_domain  = 'https://watchpornfree.info'  # watchpornfree.watch no longer resolves
 base_name    = base_domain.replace('www.',''); base_name = re.findall('(?:\\/\\/|\\.)([^.]+)\\.',base_name)[0].title()
-type         = 'movies'
+type         = 'movies_blocked'      # hidden from the Movies menu: its host links are only issued to a real browser page. Set back to 'movies' to show it again.
 menu_mode    = 324
 content_mode = 325
 player_mode  = 801

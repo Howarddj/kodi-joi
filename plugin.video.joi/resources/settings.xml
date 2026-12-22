@@ -22,6 +22,19 @@
         <setting id="picture_view" label="Picture View" type="number" default="0" visible="true"/>    
     </category>
 
+    <category label="[COLOR dodgerblue]Debrid[/COLOR]">
+        <setting type="lsep" label="[COLOR dodgerblue][B]Accounts (your own)[/B][/COLOR]"/>
+        <setting type="lsep" label="[COLOR white]Premiumize: premiumize.me/account  |  TorBox: torbox.app/settings. Keys stay in this Kodi profile.[/COLOR]"/>
+        <setting id="pm_apikey" type="text" option="hidden" label="[COLOR white]Premiumize API key:[/COLOR]" default=""/>
+        <setting id="tb_apikey" type="text" option="hidden" label="[COLOR white]TorBox API key:[/COLOR]" default=""/>
+        <setting id="debrid_pref" type="enum" label="[COLOR white]When both have a release cached:[/COLOR]" values="Premiumize first|TorBox first" default="0"/>
+        <setting type="lsep" label="[COLOR dodgerblue][B]Results[/B][/COLOR]"/>
+        <setting id="debrid_minsize" type="number" label="[COLOR white]Hide releases smaller than (MB):[/COLOR]" default="700"/>
+        <setting id="debrid_uncached" type="bool" label="[COLOR white]Also list releases that are not cached (sent to your account to download first):[/COLOR]" default="false"/>
+        <setting id="idx_knaben" type="bool" label="[COLOR white]Search Knaben:[/COLOR]" default="true"/>
+        <setting id="idx_apibay" type="bool" label="[COLOR white]Search apibay:[/COLOR]" default="true"/>
+    </category>
+
     <category label="[COLOR dodgerblue]Chaturbate[/COLOR]">
         <setting id="chaturbate_start" type="bool" label="[COLOR white]Notify When Monitored User Comes Onlne:[/COLOR]" default="true"/>
         <setting id="chaturbate_subject" type="bool" label="[COLOR white]Show Room Subject Notifications:[/COLOR]" default="true"/>

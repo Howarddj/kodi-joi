@@ -29,6 +29,7 @@ from resources.lib.modules import parental
 from resources.lib.modules import history
 from resources.lib.modules import favorites
 from resources.lib.modules import picture_viewer
+from resources.lib.modules import debrid   # Debrid section (modes 700-708), kept apart from the website sources
 import client
 import requests,re,sys
 dialog = xbmcgui.Dialog()
@@ -59,7 +60,8 @@ def mainMenu():
          ('[COLOR pink]Live Channels',None,99,'livexxx','Videos',True), \
          ('[COLOR pink]Tubes',None,4,'tubes','Videos',True), \
          #('[COLOR pink]Scenes',None,36,'scenes','XXX Scenes',True), \
-         ('[COLOR pink]Movies',None,43,'movies','XXX Movies',True), \
+         ('[COLOR pink]Movie Sites',None,43,'movies','Full-length movies from websites',True), \
+         ('[COLOR aqua]Debrid (Premiumize / TorBox)',None,700,'movies','Cached releases from your own Premiumize / TorBox account',True), \
          #('[COLOR pink]Films With Sex In',None,48,'sexfilms','Videos',True), \
          ('[COLOR pink]Virtual Reality',None,42,'vr','XXX Virtual Reality',True), \
          ('[COLOR pink]Hentai',None,39,'hentai','Hentai',True), \
@@ -78,7 +80,7 @@ def mainMenu():
          ]
 
     if kodi.get_setting('movies_only') != 'false':      # Movies-only (default): full-length films, search, history, favourites, downloads, tools
-        keep = (29, 43, 20, 23, 27, 6)
+        keep = (29, 43, 700, 20, 23, 27, 6)
         c = [i for i in c if i[2] in keep]
     for i in c:
         icon    = art % i[3]
