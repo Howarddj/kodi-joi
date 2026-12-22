@@ -102,6 +102,14 @@ def scan(html, base):
         for m in re.finditer(r'(?<![\w"\'=/])(https?://[^\s"\'<>)\]]+)', re.sub(r'<[^>]+>', ' ', text)):
             add(links, m.group(1))
 
+    # WordPress "video-embed" themes: the player lives at /video-embed/<post id> even when the page itself shows no iframe
+    if not (media or frames or links):
+        for text in _expand(html or ''):
+            m = (re.search(r'/video-embed/(\d+)', text) or re.search(r'rel=["\']shortlink["\'][^>]*[?&]p=(\d+)', text, FLAGS)
+                 or re.search(r'\bpostid-(\d+)', text) or re.search(r'\bpost-(\d+)\b', text))
+            if m:
+                add(frames, '/video-embed/' + m.group(1)); break
+
     def rank(u):
         return (bool(JUNK_MEDIA.search(u)), 0 if '.m3u8' in u.lower() else 1 if '.mp4' in u.lower() else 2)
     media = sorted(media, key=rank)
@@ -140,7 +148,10 @@ def describe(html, limit=700):
     """What the page held, for the log, when nothing was found."""
     bits = re.findall(r'<(?:iframe|video|source|embed|object)\b[^>]*>', html or '', FLAGS)[:6]
     bits += ['script:' + s for s in re.findall(r'<script[^>]+src="([^"]+)"', html or '', FLAGS)[:8]]
-    return (' || '.join(b[:200] for b in bits) or 'no player-like tags (%d bytes)' % len(html or ''))[:limit]
+    h = html or ''
+    hints = ['%s x%d' % (k, len(re.findall(k, h, FLAGS))) for k in ('video-embed', 'data-[a-z-]+=', 'hlm', 'postid-\\d+', 'display:\\s*none') if re.search(k, h, FLAGS)]
+    out = ' || '.join(b[:200] for b in bits) or 'no player-like tags'
+    return ('%s (%d bytes; %s)' % (out, len(h), ', '.join(hints) or 'no hints'))[:limit + 120]
 
 
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'

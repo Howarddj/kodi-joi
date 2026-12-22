@@ -2,7 +2,7 @@
 <addons>
 <addon id="plugin.video.joi" 
 	     name="JOI" 
-	     version="1.0.14"
+	     version="1.0.15"
 	     provider-name="Originally By : Echo Coder :: Revived By @Nemzzy668">
   <requires>
     <!-- Patched Kodi 22 builds of these three live only in the JOI Piers repository; the
