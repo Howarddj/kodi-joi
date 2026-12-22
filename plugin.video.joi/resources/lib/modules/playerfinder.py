@@ -103,12 +103,12 @@ def scan(html, base):
             add(links, m.group(1))
 
     # WordPress "video-embed" themes: the player lives at /video-embed/<post id> even when the page itself shows no iframe
-    if not (media or frames or links):
+    if True:
         for text in _expand(html or ''):
             m = (re.search(r'/video-embed/(\d+)', text) or re.search(r'rel=["\']shortlink["\'][^>]*[?&]p=(\d+)', text, FLAGS)
                  or re.search(r'\bpostid-(\d+)', text) or re.search(r'\bpost-(\d+)\b', text))
             if m:
-                add(frames, '/video-embed/' + m.group(1)); break
+                add(frames, '/video-embed/' + m.group(1)); break  # last in order, so real iframes win
 
     def rank(u):
         return (bool(JUNK_MEDIA.search(u)), 0 if '.m3u8' in u.lower() else 1 if '.mp4' in u.lower() else 2)
@@ -142,6 +142,54 @@ def find(page, html, fetch, resolvable, depth=2, seen=None):
         except Exception: continue
         for item in find(f, sub, fetch, resolvable, depth - 1, seen):
             yield item
+
+
+def hlm_hosts(html):
+    """Host Links Manager (WordPress): -> (rest_base, post_id, [host keys]) or None. Its buttons ask the site for a go-link per host."""
+    import json, html as _h
+    for tag in re.findall(r'<[^>]*data-rest\s*=[^>]*>', html or '', FLAGS):
+        at = dict((k.lower(), _h.unescape(a or b)) for k, a, b in re.findall(r'(data-[a-z-]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\')', tag, FLAGS))
+        if not (at.get('data-rest') and at.get('data-post')): continue
+        keys = []
+        try:
+            for e in json.loads(at.get('data-servers') or '[]'):
+                k = e if isinstance(e, str) else (e.get('h') or e.get('k') or e.get('key') or e.get('id') or e.get('host') or e.get('slug') or e.get('name'))
+                if k and str(k) not in keys: keys.append(str(k))
+        except Exception:
+            pass
+        for k in re.findall(r'class="[^"]*hlm-btn[^"]*"[^>]*data-(?:hash|g)=["\']([^"\']+)', html, FLAGS):
+            if k not in keys: keys.append(k)
+        return at['data-rest'], at['data-post'], keys, at
+    return None
+
+
+def hlm_links(html, page, post, log=None):
+    """Asks a Host Links Manager site for each host's real address; yields the addresses it hands back."""
+    import json
+    info = hlm_hosts(html)
+    if not info: return
+    rest, pid, keys, at = info
+    rest = urljoin(page, rest)
+    if not rest.endswith('/'): rest += '/'
+    if log: log('Host Links Manager: post %s, %d hosts (%s)' % (pid, len(keys), ','.join(keys)[:120]))
+    for k in keys[:9]:
+        try:
+            r = post(rest + 'link', {'p': int(pid) if str(pid).isdigit() else pid, 'h': k}, page)
+            data = r.json()
+        except Exception as e:
+            if log: log('Host Links Manager: %s failed :: %s' % (k, e))
+            continue
+        urls = []
+        def walk(o):
+            if isinstance(o, dict):
+                for v in o.values(): walk(v)
+            elif isinstance(o, list):
+                for v in o: walk(v)
+            elif isinstance(o, str) and re.match(r'(https?:)?//|/', o): urls.append(o)
+        walk(data)
+        if log and not urls: log('Host Links Manager: %s gave %s' % (k, json.dumps(data)[:160]))
+        for u in urls[:2]:
+            yield k, urljoin(page, u)
 
 
 def describe(html, limit=700):
@@ -194,6 +242,23 @@ def playable_url(url, html=None, log=None):
                         return u
             except Exception as e:
                 say('Generic player finder: %s failed :: %s' % (value[:140], e))
+        def post(u, body, ref):
+            return requests.post(u, json=body, headers={'User-Agent': UA, 'Referer': ref, 'Origin': '%s://%s' % tuple(urlparse(ref)[:2])}, timeout=20)
+        for k, go in hlm_links(html, url, post, say):
+            try:
+                final = requests.get(go, headers={'User-Agent': UA, 'Referer': url}, timeout=20, allow_redirects=True)
+                for kind, value, ref in find(final.url, final.text if not valid(final.url) else '', fetch, valid):
+                    tried += 1
+                    if kind == 'hoster' and resolveurl is not None:
+                        u = resolveurl.HostedMediaFile(value).resolve()
+                        if u:
+                            say('Generic player finder resolved %s (via %s)' % (value[:140], k)); return u
+                if valid(final.url) and resolveurl is not None:
+                    u = resolveurl.HostedMediaFile(final.url).resolve()
+                    if u:
+                        say('Generic player finder resolved %s (via %s)' % (final.url[:140], k)); return u
+            except Exception as e:
+                say('Generic player finder: host %s failed :: %s' % (k, e))
         say('Generic player finder found nothing usable on %s (%d candidates). Page held: %s' % (url, tried, describe(html)), True)
     except Exception as e:
         say('Generic player finder could not run on %s :: %s' % (url, e), True)
