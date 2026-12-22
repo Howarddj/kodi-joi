@@ -221,8 +221,13 @@ def playable_url(url, html=None, log=None):
         resolveurl = None
         valid = lambda u: False
 
+    sess = requests.Session()   # keeps the cookies the site sets, like a browser tab would
+
     def fetch(u, ref):
-        return requests.get(u, headers={'User-Agent': UA, 'Referer': ref}, timeout=20).text
+        r = sess.get(u, headers={'User-Agent': UA, 'Referer': ref}, timeout=20)
+        if r.url != url and ref != u:
+            say('Generic player finder opened %s -> HTTP %s, %d bytes: %s' % (u[:100], r.status_code, len(r.text), describe(r.text, 260)))
+        return r.text
     try:
         html = html if html is not None else fetch(url, url)
         tried = 0
@@ -243,7 +248,10 @@ def playable_url(url, html=None, log=None):
             except Exception as e:
                 say('Generic player finder: %s failed :: %s' % (value[:140], e))
         def post(u, body, ref):
-            return requests.post(u, json=body, headers={'User-Agent': UA, 'Referer': ref, 'Origin': '%s://%s' % tuple(urlparse(ref)[:2])}, timeout=20)
+            return sess.post(u, json=body, headers={'Accept': 'application/json', 'User-Agent': UA, 'Referer': ref, 'Origin': '%s://%s' % tuple(urlparse(ref)[:2])}, timeout=20)
+        if hlm_hosts(html):
+            try: sess.get(url, headers={'User-Agent': UA}, timeout=20)   # pick up the page's cookies first
+            except Exception: pass
         for k, go in hlm_links(html, url, post, say):
             try:
                 final = requests.get(go, headers={'User-Agent': UA, 'Referer': url}, timeout=20, allow_redirects=True)
