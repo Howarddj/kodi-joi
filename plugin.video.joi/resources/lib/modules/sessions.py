@@ -73,6 +73,20 @@ def _match(table, host):
     return None
 
 
+def parse_curl(text):
+    """A browser's "Copy as cURL" -> (cookie, user_agent), or (None, None) when the text is not one."""
+    t = (text or '').replace('\\\n', ' ').replace('^\n', ' ')
+    if 'curl' not in t[:40].lower(): return None, None
+    cookie = ua = None
+    for m in re.finditer(r"""(?:-H|--header)\s+(['"])(.*?)\1""", t, re.S):
+        name, _, val = m.group(2).partition(':')
+        if name.strip().lower() == 'cookie': cookie = val.strip()
+        elif name.strip().lower() == 'user-agent': ua = val.strip()
+    m = re.search(r"""(?:-b|--cookie)\s+(['"])(.*?)\1""", t, re.S)
+    if m and not cookie: cookie = m.group(2).strip()
+    return cookie, ua
+
+
 def clean_cookie(text):
     """Accepts 'a=b; c=d', a copied 'Cookie: a=b' header line, or several lines. Returns 'a=b; c=d' or ''."""
     text = re.sub(r'(?im)^\s*cookie:\s*', '', text or '')
@@ -181,6 +195,17 @@ def _age_gate(text):
     return reason if reason and 'age verification' in reason else None
 
 
+def _challenge(r):
+    """A Cloudflare "checking your browser" page: only a real browser can pass it, then JOI reuses that cookie."""
+    try:
+        if r.status_code not in (403, 429, 503): return None
+        if 'challenge' in (r.headers.get('cf-mitigated') or '').lower(): return 'browser check'
+        t = (r.text or '')[:30000]
+        if re.search(r'<title>\s*Just a moment|/cdn-cgi/challenge-platform|cf-chl-|Checking your browser', t, re.I): return 'browser check'
+    except Exception: pass
+    return None
+
+
 def install():
     global _installed
     if _installed: return
@@ -204,6 +229,11 @@ def install():
                 except Exception as e:
                     log_utils.log('sessions: could not attach sign-in for %s :: %s' % (host, e), log_utils.LOGDEBUG)
             r = orig(self, method, url, *args, **kwargs)
+            try:
+                if host and _challenge(r):
+                    _recent.update(host=host, at=time.time(), reason='browser check')
+                    log_utils.log('sessions: %s answered with a Cloudflare browser check (HTTP %s)' % (host, r.status_code), log_utils.LOGINFO)
+            except Exception: pass
             try:
                 if not kwargs.get('stream') and 'html' in (r.headers.get('Content-Type') or '').lower():
                     reason = _age_gate((r.text or '')[:60000])
@@ -234,8 +264,9 @@ def install():
                     host = _recent['host']
                     mark_gate(host, True)
                     st = status(host)
+                    what = 'a browser check' if _recent.get('reason') == 'browser check' else 'an age check'
                     msg = ('%s: your sign-in has expired. JOI Settings > Sign-in' % host if st == 'expired'
-                           else '%s needs an age check. JOI Settings > Sign-in' % host)
+                           else '%s needs %s. JOI Settings > Sign-in' % (host, what))
                     duration = max(duration, 7000)
             except Exception: pass
             return real_notify(header, msg, duration, sound, icon_path)

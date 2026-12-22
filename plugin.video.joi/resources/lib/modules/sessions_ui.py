@@ -254,11 +254,27 @@ def paste_cookie():
     site = _pick_site('Which site?')
     if not site: return
     d = xbmcgui.Dialog()
-    d.ok('Cookie for %s' % site, 'Open %s in your browser and pass the age check or sign in. Then copy the Cookie from the browser '
-         '(developer tools, Network tab, the Cookie request header) and paste it on the next screen.' % site)
-    cookie = d.input('Cookie for %s' % site, type=xbmcgui.INPUT_ALPHANUM)
-    if not cookie: return
-    ua = d.input('Browser User-Agent (blank = leave as is)', type=xbmcgui.INPUT_ALPHANUM)
+    d.ok('Sign in to %s' % site,
+         'On this computer, open %s in your browser and pass the age or browser check. Then open the browser developer tools (F12), '
+         'Network tab, reload, right-click the first request > Copy > Copy as cURL. Save it into a text file, or paste it on the next screens. '
+         'JOI takes the cookie AND your browser identity from it (a Cloudflare cookie only works with the same browser identity and the same connection).' % site)
+    how = d.select('How do you want to give it to JOI?', ['Choose the text file with the copied cURL', 'Paste it (or just a Cookie header)'])
+    if how < 0: return
+    if how == 0:
+        path = d.browse(1, 'Text file with the copied cURL', 'files', '.txt|.curl|.sh', False, False, '')
+        if not path: return
+        try:
+            with open(xbmcvfs.translatePath(path) if hasattr(xbmcvfs, 'translatePath') else path, 'rb') as f: text = f.read().decode('utf-8', 'ignore')
+        except Exception as e:
+            d.ok('Could not read it', str(e)); return
+    else:
+        text = d.input('Paste the cURL, or the Cookie header', type=xbmcgui.INPUT_ALPHANUM)
+        if not text: return
+    cookie, ua = sessions.parse_curl(text)
+    if cookie is None:
+        cookie, ua = text, None
+    if not ua:
+        ua = d.input('Your browser User-Agent (needed for Cloudflare; blank = leave as is)', type=xbmcgui.INPUT_ALPHANUM)
     if sessions.save_session(site, cookie, ua):
         kodi.notify(msg='Saved sign-in for %s%s' % (site, _note(site)), duration=5000)
     else:

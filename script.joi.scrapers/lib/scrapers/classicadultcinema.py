@@ -8,7 +8,7 @@ import re
 base_domain  = 'https://classicadultcinema.com/'
 base_name    = 'ClassicAdultCinema'
 filename     = 'classicadultcinema'
-type         = 'movies_blocked'      # hidden from the Movies menu: player now needs a Cloudflare Turnstile / HMAC check. Set back to 'movies' to show it again.
+type         = 'movies'      # listing needs a browser check; its player may also ask for a Turnstile check JOI cannot pass
 menu_mode    = 656
 content_mode = 657
 player_mode  = 820
