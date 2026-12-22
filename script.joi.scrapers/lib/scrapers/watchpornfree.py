@@ -58,38 +58,49 @@ def menu():
         
 @utils.url_dispatcher.register('%s' % content_mode,['url'],['searched'])
 def content(url,searched=False):
-
+    # The site's markup changed (no more 'product mb-4' cards), so read the film links themselves:
+    # every address ending in -watch-online-free, with the nearest thumbnail and the title.
+    link = ''
     try:
-        link = requests.get(url,headers=Headers).text
-        soup = BeautifulSoup(link, 'html5lib')
-        r = soup.find_all('div', class_={'product mb-4'})
+        link = requests.get(url,headers=Headers,timeout=25).text
     except Exception as e:
         if ( not searched ):
             log_utils.log('Fatal Error in %s:: Error: %s' % (base_name.title(),str(e)), log_utils.LOGERROR)
             kodi.notify(msg='Fatal Error', duration=4000, sound=True)
-            quit()    
-        else: pass
-    dirlst = []
-    for i in r:
-        try:
-            title = i.img['alt']
-            title = title.replace('Porn Movie Online Free','')
-            url2 = i.a['href']
-            if not base_domain in url2: url2 = base_domain+url2
-            icon = i.img['src']
-            fanarts = translatePath(os.path.join('special://home/addons/script.joi.artwork', 'resources/art/%s/fanart.jpg' % filename))
-            dirlst.append({'name': title, 'url': url2, 'mode': player_mode, 'icon': icon, 'fanart': fanarts, 'folder': False})
-        except Exception as e:
-            log_utils.log('Error adding menu item. %s:: Error: %s' % (base_name.title(),str(e)), log_utils.LOGERROR)
-    if dirlst: buildDirectory(dirlst, stopend=True, isVideo = True, isDownloadable = True)
-    else:
-        if (not searched):
-            kodi.notify(msg='No Content Found')
             quit()
-        
-    if searched: return str(len(r))
+        return '0'
+    items, seen = [], set()
+    for m in re.finditer(r'<a\b[^>]*?href=["\'](?P<u>(?:https?://[^"\'/]*)?/[^"\']*-watch-online-free/?)["\'][^>]*>(?P<in>.*?)</a>', link, re.S | re.I):
+        u = urljoin(base_domain + '/', m.group('u'))
+        if u in seen: continue
+        inner = m.group('in')
+        img = re.search(r'<img\b[^>]*?(?:data-src|data-lazy-src|src)=["\']([^"\']+)', inner, re.I)
+        if not img:      # the thumbnail may sit just before the link
+            img = re.search(r'<img\b[^>]*?(?:data-src|data-lazy-src|src)=["\']([^"\']+)["\'][^>]*>\s*$', link[max(0, m.start() - 400):m.start()], re.I)
+        alt = re.search(r'(?:alt|title)=["\']([^"\']{3,})', m.group(0), re.I)
+        text = re.sub(r'<[^>]+>', ' ', inner); text = re.sub(r'\s+', ' ', text).strip()
+        title = (alt.group(1) if alt else '') or (text if 3 < len(text) < 120 and text.lower() not in ('watch now', 'watch') else '')
+        if not title:
+            title = u.rstrip('/').rsplit('/', 1)[-1].replace('-watch-online-free', '').replace('-', ' ').title()
+        title = re.sub(r'\s*(Porn Movie )?(Online )?Free\s*$', '', title.replace('&amp;', '&'), flags=re.I).strip()
+        seen.add(u)
+        items.append((u, title, urljoin(base_domain + '/', img.group(1)) if img else ''))
+    if not items and not searched:
+        log_utils.log('Scraping Error in %s:: no film links in %s (page %d bytes)' % (base_name.title(), url, len(link)), log_utils.LOGERROR)
+        kodi.notify(msg='Scraping Error: Info Added To Log File', duration=6000, sound=True)
+    fanarts = translatePath(os.path.join('special://home/addons/script.joi.artwork', 'resources/art/%s/fanart.jpg' % filename))
+    dirlst = [{'name': t, 'url': u, 'mode': player_mode, 'icon': i, 'fanart': fanarts, 'folder': False} for u, t, i in items]
+    if dirlst: buildDirectory(dirlst, stopend=True, isVideo = True, isDownloadable = True)
+    elif not searched:
+        kodi.notify(msg='No Content Found')
+        quit()
 
-    if not searched:
-        search_pattern = '''<a\\s+class="next page-numbers".*?href=['"]([^'"]+)['"]'''
-        parse = base_domain
-        helper.scraper().get_next_page(content_mode,url,search_pattern,filename,parse)
+    if searched: return str(len(items))
+
+    try:
+        cur = re.search(r'/page/(\d+)', url)
+        want = (int(cur.group(1)) if cur else 1) + 1
+        nxt = next((urljoin(base_domain + '/', h) for h in re.findall(r'href=["\']([^"\']*/page/%d/?)["\']' % want, link)), None)
+        if nxt: helper.scraper().get_next_page(content_mode, nxt + '|GOT_URL', None, filename)
+    except Exception as e:
+        log_utils.log('Error getting next page for %s :: Error: %s' % (base_name.title(),str(e)), log_utils.LOGERROR)

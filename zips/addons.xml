@@ -2,7 +2,7 @@
 <addons>
 <addon id="plugin.video.joi" 
 	     name="JOI" 
-	     version="1.0.13"
+	     version="1.0.14"
 	     provider-name="Originally By : Echo Coder :: Revived By @Nemzzy668">
   <requires>
     <!-- Patched Kodi 22 builds of these three live only in the JOI Piers repository; the
@@ -10,7 +10,7 @@
     <!-- <import addon="xbmc.python" version="2.24.0"/> -->
     <import addon="script.module.echo" version="99.00.006"/>
     <import addon="script.joi.artwork" version="1.0.2"/>
-    <import addon="script.joi.scrapers" version="1.0.5"/>
+    <import addon="script.joi.scrapers" version="1.0.6"/>
     <import addon="script.module.resolveurl"/>
     <import addon="script.module.resolveurl.xxx"/>
     <import addon="script.module.pyxbmct"/>
@@ -90,7 +90,7 @@
 	</extension>
 </addon>
 
-<addon id="script.joi.scrapers" name="JOI Scrapers" version="1.0.5" provider-name="Original Echo Coder // Maintained NOW by @Nemzzy668">
+<addon id="script.joi.scrapers" name="JOI Scrapers" version="1.0.6" provider-name="Original Echo Coder // Maintained NOW by @Nemzzy668">
 	<requires>
 		<!-- <import addon="xbmc.python" version="2.24.0" /> -->
 		<import addon="script.module.requests" />

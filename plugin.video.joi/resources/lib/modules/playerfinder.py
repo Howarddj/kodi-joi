@@ -67,7 +67,7 @@ def _ok(url):
 
 def scan(html, base):
     """-> {'media': [direct video/stream urls, best first], 'frames': [embed page urls, in page order]}"""
-    media, frames = [], []
+    media, frames, links = [], [], []
 
     def add(lst, u):
         u = (u or '').strip()
@@ -96,12 +96,17 @@ def scan(html, base):
             if MEDIA.fullmatch(m.group(1)): add(media, m.group(1))
         for m in MEDIA.finditer(text):
             add(media, m.group(0))
+        # plain links and bare addresses: sites that list their hosts (Voe, Mixdrop, Dood...) as links, not iframes
+        for m in re.finditer(r'href\s*=\s*["\'](https?://[^"\']+)', text, FLAGS):
+            add(links, m.group(1))
+        for m in re.finditer(r'(?<![\w"\'=/])(https?://[^\s"\'<>)\]]+)', re.sub(r'<[^>]+>', ' ', text)):
+            add(links, m.group(1))
 
     def rank(u):
         return (bool(JUNK_MEDIA.search(u)), 0 if '.m3u8' in u.lower() else 1 if '.mp4' in u.lower() else 2)
     media = sorted(media, key=rank)
     media = [u for u in media if not JUNK_MEDIA.search(u)] or media
-    return {'media': media, 'frames': frames}
+    return {'media': media, 'frames': frames, 'links': [u for u in links if u not in frames and u not in media]}
 
 
 def find(page, html, fetch, resolvable, depth=2, seen=None):
@@ -121,6 +126,8 @@ def find(page, html, fetch, resolvable, depth=2, seen=None):
     frames = found['frames']
     for f in frames:
         if resolvable(f): yield ('hoster', f, page)
+    for l in found.get('links', []):
+        if resolvable(l): yield ('hoster', l, page)
     if depth <= 0: return
     for f in [f for f in frames if not resolvable(f)][:4]:
         try: sub = fetch(f, page)
