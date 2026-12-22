@@ -77,6 +77,9 @@ def mainMenu():
          #('Debug Versions',None,45,'addon_info','View the versions of JOI and its dependencies for debugging.',True), \
          ]
 
+    if kodi.get_setting('movies_only') != 'false':      # Movies-only (default): full-length films, search, history, favourites, downloads, tools
+        keep = (29, 43, 20, 23, 27, 6)
+        c = [i for i in c if i[2] in keep]
     for i in c:
         icon    = art % i[3]
         fanart  = kodi.addonfanart
@@ -245,8 +248,10 @@ def movies():
                 movies_sources = zip(base_name,menu_mode,art_dir)
         except: pass
 
+    dirlst = []
+    dirlst.append({'name': kodi.giveColor('Search all movie sites','white'), 'url': 'all', 'mode': '1', 'icon': translatePath(os.path.join('special://home/addons/script.joi.artwork/resources/art/', 'main/search.png')), 'fanart': kodi.addonfanart, 'folder': True})
+    dirlst.append({'name': kodi.giveColor('Browse by year','white'), 'url': 'none', 'mode': '660', 'icon': translatePath(os.path.join('special://home/addons/script.joi.artwork/resources/art/', 'main/movies.png')), 'fanart': kodi.addonfanart, 'folder': True})
     if movies_sources:
-        dirlst = []
         for i in sorted(movies_sources):
             dirlst.append({'name': kodi.giveColor(i[0],'white'), 'url': None, 'mode': i[1], 'icon': specific_icon % i[0].lower(), 'fanart': specific_fanart % i[0].lower(), 'folder': True})
 

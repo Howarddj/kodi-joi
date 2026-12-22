@@ -18,7 +18,7 @@ translatePath = xbmc.translatePath if PY2 else xbmcvfs.translatePath
 filename     = 'pandamovie'
 base_domain  = 'https://pandamovies.pw/'  # pandamovies.me answers 'Access denied' (Cloudflare) from the UK
 base_name    = base_domain.replace('www.',''); base_name = re.findall('(?:\\/\\/|\\.)([^.]+)\\.',base_name)[0].title()
-type         = 'movies'
+type         = 'movies_blocked'      # hidden from the Movies menu: Cloudflare blocks the site (403). Set back to 'movies' to show it again.
 menu_mode    = 297
 content_mode = 298
 player_mode  = 810

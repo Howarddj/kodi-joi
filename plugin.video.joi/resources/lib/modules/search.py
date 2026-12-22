@@ -29,6 +29,17 @@ except:
     pass
 conn.close()
 
+def _search_sources():
+    # Movies-only (default) searches just the full-length movie sites
+    movies_only = kodi.get_setting('movies_only') != 'false'
+    out = []
+    for i in __all__:
+        try:
+            if eval(i + ".search_tag") == 1 and (not movies_only or eval(i + ".type") == 'movies'): out.append(i)
+        except: pass
+    return out
+
+
 @utils.url_dispatcher.register('29')
 def searchMain():
 
@@ -36,11 +47,7 @@ def searchMain():
     dirlst = []
     dirlst.append({'name': kodi.giveColor('Search All Providers','white'), 'url': 'all', 'mode': '1', 'icon': search_icon, 'fanart': kodi.addonfanart, 'folder': True})
 
-    sources = __all__ ; search_sources = []
-    for i in sources:
-        try:
-            if eval(i + ".search_tag") == 1: search_sources.append(i)
-        except: pass
+    search_sources = _search_sources()
 
     if search_sources:
         for i in sorted(search_sources):
@@ -79,11 +86,7 @@ def mainSearch(url):
         term = term.lower()
 
         if site=='all':
-            sources = __all__ ; search_sources = []
-            for i in sources:
-                try:
-                    if eval(i + ".search_tag") == 1: search_sources.append(i)
-                except: pass
+            search_sources = _search_sources()
 
             if search_sources:
                 i = 0

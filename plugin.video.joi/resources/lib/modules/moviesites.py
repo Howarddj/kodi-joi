@@ -7,9 +7,9 @@ Each scraper in script.joi.scrapers is a thin file that builds a Site from here.
 its listing pages, categories and next-page link, and how to find a playable stream on a video page.
 Playback is mode 820.  Scraper logic follows the open-source Cumination site modules (GPL).
 """
-from kodi_six import xbmc, xbmcgui, xbmcvfs
+from kodi_six import xbmc, xbmcgui, xbmcplugin, xbmcvfs
 from six import PY2
-from six.moves.urllib.parse import urljoin, urlparse, urlencode
+from six.moves.urllib.parse import urljoin, urlparse, urlencode, quote_plus
 import os
 import re
 import json
@@ -113,11 +113,15 @@ def menu(S, url=None):
         quit()
 
 
+YEAR = None      # set by the Browse-by-year search: keep only titles that carry this year
+
+
 def content(S, url, searched=False):
     html, items = '', []
     try:
         html = get(url, S.base)
         items = S.list_items(html, url)
+        if YEAR: items = [i for i in items if re.search(r'(?<!\d)%s(?!\d)' % YEAR, i[1])]
         if not items and not searched:
             log_utils.log('Scraping Error in %s:: Content of request: %s' % (S.name, str(html)[:1000]), log_utils.LOGERROR)
             kodi.notify(msg='Scraping Error: Info Added To Log File', duration=6000, sound=True)
@@ -668,3 +672,43 @@ def perverzija(menu_mode, content_mode):
                 [('Latest', base + 'page/1/', 'list'), ('Full Movies', base + 'full-movie/', 'list'), ('Tags', base + 'tags/', 'tag'),
                  ('Studios', base + 'studios/', 'studio'), ('Stars', base + 'stars/', 'stars')],
                 list_items, next_url, {'tag': lister('tag'), 'studio': lister('studio'), 'stars': lister('stars')}, resolve)
+
+
+# --------------------------------------------------------------------------- Browse by year (modes 660-662)
+@utils.url_dispatcher.register('660', [], ['url'])
+def year_decades(url=None):
+    art = translatePath(os.path.join('special://home/addons/script.joi.artwork/resources/art/', 'main/movies.png'))
+    dirlst = [{'name': kodi.giveColor(label, 'white'), 'url': str(start), 'mode': '661', 'icon': art, 'fanart': kodi.addonfanart, 'folder': True}
+              for label, start in (('1960s', 1960), ('1970s  (golden age)', 1970), ('1980s  (golden age)', 1980), ('1990s', 1990), ('2000s', 2000), ('2010s', 2010), ('2020s', 2020))]
+    buildDirectory(dirlst)
+
+
+@utils.url_dispatcher.register('661', ['url'])
+def year_list(url):
+    start = int(url)
+    art = translatePath(os.path.join('special://home/addons/script.joi.artwork/resources/art/', 'main/movies.png'))
+    dirlst = [{'name': kodi.giveColor(str(y), 'white'), 'url': str(y), 'mode': '662', 'icon': art, 'fanart': kodi.addonfanart, 'folder': True}
+              for y in range(start, min(start + 10, 2027))]
+    buildDirectory(dirlst)
+
+
+@utils.url_dispatcher.register('662', ['url'])
+def year_search(url):
+    """Search every full-length movie site for the year and keep only titles that carry it."""
+    global YEAR
+    from scrapers import __all__ as names
+    import scrapers
+    YEAR = url
+    found, failed = 0, []
+    for n in sorted(names):
+        try:
+            m = getattr(scrapers, n)
+            if getattr(m, 'type', None) != 'movies' or getattr(m, 'search_tag', 0) != 1: continue
+            got = m.content(m.search_base % quote_plus(url), True)
+            found += int(got or 0)
+        except Exception as e:
+            failed.append(n)
+            log_utils.log('Browse by year %s failed on %s :: %s' % (url, n, e), log_utils.LOGERROR)
+    kodi.notify(msg='%d films from %s' % (found, url), duration=3000, sound=False)
+    xbmcplugin.setContent(kodi.syshandle, 'videos')
+    xbmcplugin.endOfDirectory(kodi.syshandle, cacheToDisc=True)

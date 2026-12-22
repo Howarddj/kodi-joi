@@ -13,7 +13,7 @@ menu_mode    = 650
 content_mode = 651
 player_mode  = 820
 
-search_tag   = 1
+search_tag   = 0      # its search page is filled in by JavaScript, so a plain request gets "Loading results..."
 search_base  = 'https://watchpornx.com/search/%s'
 
 S = moviesites.watchpornx(menu_mode, content_mode)

@@ -8,7 +8,7 @@ import re
 base_domain  = 'https://tube.perverzija.com/'
 base_name    = 'Perverzija'
 filename     = 'perverzija'
-type         = 'movies'
+type         = 'movies_blocked'      # hidden from the Movies menu: Cloudflare blocks the site (403). Set back to 'movies' to show it again.
 menu_mode    = 658
 content_mode = 659
 player_mode  = 820

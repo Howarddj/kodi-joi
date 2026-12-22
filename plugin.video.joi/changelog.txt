@@ -1,5 +1,14 @@
 [COLOR pink]Welcome To JOI[/COLOR]
 
+[COLOR aqua]JOI : 1.0.13 (Kodi 22 / 23 patched build)[/COLOR]
+
+[COLOR yellow]MOVIES EDITION[/COLOR]
+[COLOR white]New setting (General > Menus > Movies only, on by default): the main menu shows just Search, Movies, History, Favourites, Downloads and Tools. Turn it off to get the cams, tubes, VR, hentai and pictures back[/COLOR]
+[COLOR white]Search now covers only the full-length movie sites (also governed by that setting)[/COLOR]
+[COLOR white]Movies > Browse by year: pick a decade and a year (1960s to 2020s, golden age 1970s/1980s marked) and JOI searches every movie site for it, keeping only titles that carry that year[/COLOR]
+[COLOR white]Movies > Search all movie sites[/COLOR]
+[COLOR white]Hidden from the Movies menu because they are blocked from here: ClassicAdultCinema, Perverzija, Panda Movies. WatchPornFree search fixed; WatchPornX search turned off (the site fills it in with JavaScript)[/COLOR]
+
 [COLOR aqua]JOI : 1.0.12 (Kodi 22 / 23 patched build)[/COLOR]
 
 [COLOR yellow]CLASSICADULTCINEMA: NEW PLAYER PROTOCOL[/COLOR]

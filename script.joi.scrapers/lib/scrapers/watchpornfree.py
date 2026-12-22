@@ -22,7 +22,7 @@ content_mode = 325
 player_mode  = 801
 
 search_tag   = 1
-search_base  = urljoin(base_domain,'search/%s').replace(' ','+')
+search_base  = urljoin(base_domain,'?s=%s')
 
 @utils.url_dispatcher.register('%s' % menu_mode)
 def menu():
