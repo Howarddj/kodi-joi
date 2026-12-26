@@ -14,6 +14,7 @@ from six import PY2
 from six.moves.urllib.parse import quote_plus
 import os
 import re
+import time
 
 import requests
 
@@ -217,12 +218,13 @@ def debrid_menu():
     have = [n for n, k in (('Premiumize', 'pm_apikey'), ('TorBox', 'tb_apikey')) if _key(k)]
     d = []
     if not have:
-        d.append(_item('[COLOR yellow]Add your Premiumize / TorBox key first[/COLOR]', 'none', '706', False, 'Opens Settings > Debrid'))
+        d.append(_item('[COLOR yellow]Sign in with your phone (QR code)[/COLOR]', 'none', '709', False, 'Scan a QR code, paste your Premiumize / TorBox API key on your phone'))
     d += [
         _item('Search', '', '701', True, 'Search torrent indexes; only releases your debrid already has cached are listed'),
         _item('Classic and long-form collections', 'none', '702', True, 'Ready-made searches for classic and feature-length films'),
         _item('My Premiumize cloud', '', '704', True, 'Files already in your Premiumize account'),
         _item('My TorBox downloads', '', '705', True, 'Torrents already in your TorBox account'),
+        _item('Sign in with your phone (QR code)', 'none', '709', False, 'Paste your API keys on your phone instead of typing them here'),
         _item('Debrid settings and account check', 'none', '706', False, 'API keys, minimum size, cached-only'),
     ]
     buildDirectory(d, cache=False)
@@ -429,3 +431,126 @@ def play_tb_file(url, name=None):
         raise
     except Exception as e:
         kodi.idle(); kodi.notify(msg=str(e) if isinstance(e, Fail) else 'Could not play', duration=6000); quit()
+
+
+# --------------------------------------------------------------------------- phone sign-in (QR)
+# Neither service offers JOI a "scan and approve" login, so the QR opens a small page on your phone, on your own Wi-Fi,
+# where you paste each API key (copied from the account page, which is also linked there) instead of typing it with a remote.
+_PAGE = u"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JOI debrid sign-in</title><style>
+body{font:16px/1.45 system-ui,sans-serif;margin:0;padding:18px;background:#111;color:#e8e8e8;max-width:640px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 6px;color:#9ab}a{color:#7cf}
+input[type=text]{width:100%%;box-sizing:border-box;background:#1c1c1c;color:#eee;border:1px solid #444;border-radius:6px;padding:10px;font-size:15px}
+button{margin-top:8px;padding:10px 16px;font-size:16px;border:0;border-radius:6px;background:#2a7;color:#fff}
+.small{color:#999;font-size:13px}</style></head><body>
+<h1>JOI debrid sign-in</h1><p class="small">Sent only to your Kodi on this Wi-Fi. The link works once and closes when you are done.</p>
+<h2>Premiumize</h2>
+<p>1. <a href="https://www.premiumize.me/account" target="_blank" rel="noreferrer">Open your Premiumize account</a>, copy the API key.<br>2. Paste it here.</p>
+<form method="post" action="/save"><input type="hidden" name="t" value="%(token)s"><input type="hidden" name="p" value="pm">
+<input type="text" name="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Premiumize API key"><button>Save Premiumize</button></form>
+<h2>TorBox</h2>
+<p>1. <a href="https://torbox.app/settings" target="_blank" rel="noreferrer">Open TorBox settings</a>, copy the API key.<br>2. Paste it here.</p>
+<form method="post" action="/save"><input type="hidden" name="t" value="%(token)s"><input type="hidden" name="p" value="tb">
+<input type="text" name="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="TorBox API key"><button>Save TorBox</button></form>
+</body></html>"""
+_DONE = u"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font:18px system-ui,sans-serif;background:#111;color:#e8e8e8;padding:24px}a{color:#7cf}</style></head>
+<body><h2>%s</h2><p>%s</p></body></html>"""
+
+
+def _check_key(provider, key):
+    """Tries a key against its own service without touching the saved settings. Returns None when it works, else a reason."""
+    try:
+        if provider == 'pm':
+            r = requests.get(PM + '/account/info', headers={'Authorization': 'Bearer ' + key, 'User-Agent': UA}, timeout=20).json()
+            return None if r.get('status') == 'success' else (r.get('message') or 'Premiumize refused that key')
+        r = requests.get(TB + '/user/me', headers={'Authorization': 'Bearer ' + key, 'User-Agent': UA}, timeout=20).json()
+        return None if r.get('success') or r.get('data') else (r.get('detail') or 'TorBox refused that key')
+    except Exception as e:
+        return 'Could not reach the service (%s)' % e
+
+
+@utils.url_dispatcher.register('709', [], ['url'])
+def phone_login(url=None):
+    import hmac, html, secrets, threading
+    from six.moves import BaseHTTPServer
+    from six.moves.urllib.parse import parse_qs, urlparse
+    from resources.lib.modules import sessions_ui as ui
+    token = secrets.token_urlsafe(18)
+    ip = ui._lan_ip()
+    done, result = threading.Event(), {'saved': []}
+    names = {'pm': 'Premiumize', 'tb': 'TorBox'}
+    setting = {'pm': 'pm_apikey', 'tb': 'tb_apikey'}
+
+    class Handler(BaseHTTPServer.BaseHTTPRequestHandler):
+        def log_message(self, *a): pass            # nothing about requests (or keys) goes to the log
+
+        def _send(self, code, body):
+            data = body.encode('utf-8')
+            self.send_response(code)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(data)))
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Referrer-Policy', 'no-referrer')
+            self.end_headers()
+            self.wfile.write(data)
+
+        def _ok(self, t):
+            return bool(t) and hmac.compare_digest(str(t), token)
+
+        def do_GET(self):
+            q = parse_qs(urlparse(self.path).query)
+            if not self._ok((q.get('t') or [''])[0]):
+                return self._send(403, _DONE % ('Not allowed', 'Scan the QR code on the Kodi screen to open this page.'))
+            self._send(200, _PAGE % {'token': html.escape(token)})
+
+        def do_POST(self):
+            try: n = int(self.headers.get('Content-Length') or 0)
+            except ValueError: n = 0
+            if n <= 0 or n > 4096:
+                return self._send(413, _DONE % ('Too large', 'The key was empty or too long.'))
+            form = parse_qs(self.rfile.read(n).decode('utf-8', 'replace'))
+            one = lambda k: (form.get(k) or [''])[0].strip()
+            if self.path.split('?')[0] != '/save' or not self._ok(one('t')):
+                return self._send(403, _DONE % ('Not allowed', 'This link is no longer valid. Scan the QR code again.'))
+            p, key = one('p'), one('key')
+            if p not in names or not re.fullmatch(r'[A-Za-z0-9_\-.]{8,200}', key or ''):
+                return self._send(400, _DONE % ('That does not look like an API key', 'Copy the key again and paste it, with nothing around it. <a href="javascript:history.back()">Back</a>'))
+            bad = _check_key(p, key)
+            if bad:
+                return self._send(400, _DONE % ('%s did not accept that key' % names[p], '%s. <a href="javascript:history.back()">Back</a>' % html.escape(bad)))
+            kodi.set_setting(setting[p], key)
+            result['saved'].append(p)
+            if len(set(result['saved'])) == 2: done.set()
+            self._send(200, _DONE % ('%s saved' % names[p], 'It works. %s' % ('Both are set; you can close this tab.' if done.is_set() else 'Add the other one now if you use it, or close this tab and go back to Kodi.')))
+
+    try:
+        server = BaseHTTPServer.HTTPServer((ip, 0), BaseHTTPServer.BaseHTTPRequestHandler)
+        port = server.server_address[1]; server.server_close()
+        server = BaseHTTPServer.HTTPServer((ip, port), Handler)
+    except Exception as e:
+        xbmcgui.Dialog().ok('Debrid sign-in', 'Could not start the sign-in page on %s: %s' % (ip, e))
+        return
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    link = 'http://%s:%d/?t=%s' % (ip, port, token)
+    qr_path, bg_path = ui._qr_png(link)
+    lines = ['[B]Sign in to Premiumize / TorBox[/B]', '',
+             '1. Scan the code (phone on the same Wi-Fi).',
+             '2. Open the account page from the link, copy your API key.',
+             '3. Paste it on the page and save. JOI checks it first.', '',
+             'Closes when both are saved, or press Back.'] + ([] if qr_path else ['', link])
+    win = ui._QRWindow(qr_path, bg_path, lines)
+    win.show()
+    monitor, t0 = xbmc.Monitor(), time.time()
+    try:
+        while not (done.is_set() or win.closed or monitor.abortRequested() or time.time() - t0 > ui.TIMEOUT):
+            xbmc.sleep(250)
+    finally:
+        server.shutdown(); server.server_close()
+        win.close(); del win
+        for pth in (qr_path, bg_path):
+            try:
+                if pth: os.remove(pth)
+            except Exception: pass
+    if result['saved']:
+        kodi.notify(msg='Saved: %s' % ', '.join(names[x] for x in dict.fromkeys(result['saved'])), duration=5000)
